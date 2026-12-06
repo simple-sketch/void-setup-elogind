@@ -656,7 +656,7 @@ sudo xbps-install -y luciole ffmpegthumbnailer gvfs tldr github-cli gnome-keyrin
   perl-File-MimeInfo shfmt shellcheck ddcutil kitty swayimg nodejs openjdk25 delta git eza \
   bash bash-completion stow neovide shikane alacritty wmenu vim newsboat \
   playerctl libnotify btop fastfetch brightnessctl base-devel wl-clipboard sway foot firefox \
-  vlc xtools vsv lazygit neovim ghostty rsync yazi bat upower \
+  mpv mpv-mpris uosc xtools vsv lazygit neovim ghostty rsync yazi bat upower \
   ffmpeg 7zip unzip zip unrar ouch jq poppler fd ripgrep fzf zoxide resvg ImageMagick noctalia sound-theme-freedesktop bibata-cursor-theme
 
 
