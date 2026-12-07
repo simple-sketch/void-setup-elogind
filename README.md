@@ -45,7 +45,7 @@ rollback: fix a reported problem and rerun, or restore the printed backup.
 
 An existing network service is left alone; there is no forced Wi-Fi switch.
 PipeWire runs in the user session through the dotfiles, not as a system service.
-Flathub apps (Keypunch, DBeaver, Postman) are installed as system Flatpaks.
+Flathub apps (Keypunch, DBeaver, Bazaar, Postman) are installed as system Flatpaks.
 The optional fonts script remains separate.
 
 ## Wi-Fi
