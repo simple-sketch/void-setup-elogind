@@ -694,10 +694,6 @@ run_as_user xdg-user-dirs-update
 # Basic desktop font.
 sudo xbps-install -y dejavu-fonts-ttf
 
-# Runtime for the Super+title-bar workspace selector in the Sway dotfiles.
-# GTK pulls in the GLib/Gdk/Pango typelibs; no build or GUI-test tools are needed.
-sudo xbps-install -y python3 python3-gobject python3-cairo gtk+3
-
 # Desktop apps and CLI tools, including Git and GNU Stow for the dotfiles step.
 sudo xbps-install -y luciole ffmpegthumbnailer gvfs tldr github-cli gnome-keyring \
   perl-File-MimeInfo shfmt shellcheck ddcutil kitty swayimg nodejs openjdk25 delta git eza \
