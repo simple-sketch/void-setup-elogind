@@ -45,7 +45,8 @@ rollback: fix a reported problem and rerun, or restore the printed backup.
 
 An existing network service is left alone; there is no forced Wi-Fi switch.
 PipeWire runs in the user session through the dotfiles, not as a system service.
-The optional fonts and Flatpak scripts remain separate.
+Flathub apps (Keypunch, DBeaver, Postman) are installed as system Flatpaks.
+The optional fonts script remains separate.
 
 ## Wi-Fi
 
@@ -92,6 +93,5 @@ Sway startup logs: `~/.local/state/sway.log`. System logs: `svlogtail`.
 ## Optional
 
 ```sh
-./install_fonts.sh            # fonts
-./flatpak_flathub_install.sh  # Flathub apps
+./install_fonts.sh  # fonts
 ```

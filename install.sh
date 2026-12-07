@@ -794,6 +794,20 @@ curl -fL --retry 3 -o "$PREFLIGHT_DIR/zed-install.sh" https://zed.dev/install.sh
 chmod 0644 "$PREFLIGHT_DIR/zed-install.sh"
 run_as_user env ZED_CHANNEL=stable sh "$PREFLIGHT_DIR/zed-install.sh"
 
+# Flatpak applications from Flathub, before any Wi-Fi handoff. Use the system
+# installation explicitly so the remote and applications do not depend on
+# root's Flatpak defaults.
+echo "==> Installing Flatpak applications from Flathub"
+sudo xbps-install -y flatpak
+sudo flatpak remote-add --system --if-not-exists \
+  flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo flatpak install --system --assumeyes flathub \
+  io.github.kolunmi.Bazaar \
+  com.getpostman.Postman
+
+# Postman crashes under Wayland without access to the Wayland display socket.
+run_as_user flatpak override --user --socket=wayland com.getpostman.Postman
+
 validate_sway_startup
 
 # Managed-content templates are no longer needed. Keep the shared cleanup
