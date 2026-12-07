@@ -589,6 +589,26 @@ sudo xbps-install -Syu
 sudo xbps-install -Sy void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree
 sudo xbps-install -Syu
 
+echo "==> Installing Intel CPU microcode"
+
+# intel-ucode comes from the nonfree repository. Per the Void firmware docs the
+# initramfs must be regenerated once after the first install; later updates are
+# picked up automatically. Reconfiguring each installed linuxX.Y package runs
+# its kernel hooks (/etc/kernel.d/post-install), which rebuild the initramfs
+# with dracut and include the early microcode.
+if ! xbps-query intel-ucode >/dev/null 2>&1; then
+  sudo xbps-install -y intel-ucode
+  KERNEL_PKGS=$(xbps-query -l | awk '{print $2}' |
+    sed -n 's/^\(linux[0-9][0-9]*\.[0-9][0-9]*\)-[^-]*$/\1/p')
+  if [ -z "$KERNEL_PKGS" ]; then
+    echo "warning: no linuxX.Y kernel package found; regenerate the initramfs manually" >&2
+  else
+    for kernel_pkg in $KERNEL_PKGS; do
+      sudo xbps-reconfigure -f "$kernel_pkg"
+    done
+  fi
+fi
+
 echo "==> Installing and starting logging and session services"
 
 # Configure the session stack before the large desktop transaction or Stow can
