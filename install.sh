@@ -434,6 +434,13 @@ cat >"$PREFLIGHT_DIR/tlp-default-profile.conf" <<'EOF'
 TLP_AUTO_SWITCH=0
 TLP_PROFILE_DEFAULT=SAV
 EOF
+# Weekly SSD TRIM (Void handbook: Solid State Drives). cronie's anacron runs
+# /etc/cron.weekly even when the machine was off at the scheduled time.
+# fstrim -A trims fstab filesystems and silently skips ones without discard.
+cat >"$PREFLIGHT_DIR/fstrim-weekly" <<'EOF'
+#!/bin/sh
+exec fstrim -A
+EOF
 chmod 0644 "$PREFLIGHT_DIR"/*
 
 # Validate an existing checkout without assuming Git has already been installed.
@@ -485,6 +492,24 @@ for network_manager in NetworkManager connmand wicd; do
   fi
 done
 
+# chronyd is the only NTP daemon this setup manages.
+for time_daemon in isc-ntpd openntpd busybox-ntpd; do
+  if service_is_enabled "$time_daemon"; then
+    echo "$time_daemon is enabled and conflicts with chronyd" >&2
+    echo "disable it first: sudo rm /var/service/$time_daemon" >&2
+    exit 1
+  fi
+done
+
+# cronie is the only cron daemon this setup manages.
+for cron_daemon in dcron fcron snooze-hourly snooze-daily snooze-weekly snooze-monthly; do
+  if service_is_enabled "$cron_daemon"; then
+    echo "$cron_daemon is enabled and conflicts with cronie" >&2
+    echo "disable it first: sudo rm /var/service/$cron_daemon" >&2
+    exit 1
+  fi
+done
+
 if service_is_enabled iwd && service_is_enabled wpa_supplicant; then
   echo "iwd and wpa_supplicant are both enabled; disable one before continuing" >&2
   exit 1
@@ -513,11 +538,13 @@ require_root_directory_or_absent /etc/xbps.d
 require_root_directory_or_absent /etc/alsa
 require_root_directory_or_absent /etc/alsa/conf.d
 require_root_directory_or_absent /etc/tlp.d
+require_root_directory_or_absent /etc/cron.weekly
 require_user_directory_or_absent "$USER_HOME/.config"
 require_user_directory_or_absent "$USER_HOME/.config/pipewire"
 require_user_directory_or_absent "$PIPEWIRE_DIR"
 require_root_file_state /etc/xbps.d/10-universalrepository.conf "$PREFLIGHT_DIR/universalrepository.conf"
 require_root_file_state /etc/tlp.d/99-default-power-saver.conf "$PREFLIGHT_DIR/tlp-default-profile.conf"
+require_root_file_state /etc/cron.weekly/fstrim "$PREFLIGHT_DIR/fstrim-weekly"
 require_root_link_state /etc/alsa/conf.d/50-pipewire.conf /usr/share/alsa/alsa.conf.d/50-pipewire.conf
 require_root_link_state /etc/alsa/conf.d/99-pipewire-default.conf /usr/share/alsa/alsa.conf.d/99-pipewire-default.conf
 require_pipewire_dropin_state 10-wireplumber.conf /usr/share/examples/wireplumber/10-wireplumber.conf
@@ -677,7 +704,7 @@ sudo xbps-install -y luciole ffmpegthumbnailer gvfs tldr github-cli gnome-keyrin
   bash bash-completion stow neovide shikane alacritty wmenu vim newsboat \
   playerctl libnotify btop fastfetch brightnessctl base-devel wl-clipboard sway foot firefox \
   celluloid xtools vsv lazygit neovim ghostty rsync yazi bat upower \
-  ffmpeg 7zip unzip zip unrar ouch jq poppler fd ripgrep fzf zoxide resvg ImageMagick noctalia sound-theme-freedesktop bibata-cursor-theme
+  man-pages-devel ffmpeg 7zip unzip zip unrar ouch jq poppler fd ripgrep fzf zoxide resvg ImageMagick noctalia sound-theme-freedesktop bibata-cursor-theme
 
 
 # Audio and Bluetooth; elogind supplies device ACLs instead of an audio group.
@@ -697,6 +724,16 @@ install_root_file_if_absent /etc/tlp.d/99-default-power-saver.conf "$PREFLIGHT_D
 enable_service tlp
 enable_service tlp-pd
 sudo tlp start
+
+# Time sync, cron, and SSD TRIM from the handbook's post-install chapter.
+# cronie also runs the packaged /etc/cron.daily jobs (makewhatis, shadow).
+echo "==> Configuring time sync, cron, and SSD TRIM"
+sudo xbps-install -y chrony cronie
+enable_service chronyd
+enable_service cronie
+ensure_root_directory /etc/cron.weekly
+install_root_file_if_absent /etc/cron.weekly/fstrim "$PREFLIGHT_DIR/fstrim-weekly"
+sudo chmod 0755 /etc/cron.weekly/fstrim
 
 
 sudo usermod -aG bluetooth "$REAL_USER"

@@ -1,7 +1,8 @@
 # Void Linux · Sway + Noctalia
 
 Sets up an Intel desktop with Sway, Noctalia, elogind, PipeWire, Bluetooth,
-and iwd. Clones [dotfiles-stow](https://github.com/simple-sketch/dotfiles-stow)
+iwd, chrony time sync, cronie, and a weekly SSD TRIM job
+(`/etc/cron.weekly/fstrim`). Clones [dotfiles-stow](https://github.com/simple-sketch/dotfiles-stow)
 to `~/dotfiles-stow` and links the configuration with GNU Stow.
 
 ## Install
@@ -82,7 +83,8 @@ after updating an old setup.
 ## Checks
 
 ```sh
-sudo sv status dbus elogind bluetoothd
+sudo sv status dbus elogind bluetoothd chronyd cronie
+chronyc tracking
 loginctl session-status
 wpctl status
 bluetoothctl show
