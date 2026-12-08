@@ -1,8 +1,8 @@
 #!/bin/sh
 
-# Check the setup made by install-simple.sh; changes nothing and is safe to
-# rerun. install-simple.sh runs it at the end. Run it again after reboot, in a
-# terminal inside Sway, to also check the session (PipeWire, iwd, chrony).
+# Check the setup made by install.sh; changes nothing and is safe to rerun.
+# install.sh runs it at the end. Run it again after reboot, in a terminal
+# inside Sway, to also check the session (PipeWire, iwd, chrony).
 # Exits 1 if any check fails.
 
 set -eu

@@ -1,120 +1,96 @@
 # Void Linux · Sway + Noctalia
 
 Sets up an Intel desktop with Sway, Noctalia, elogind, PipeWire, Bluetooth,
-iwd, chrony time sync, cronie, and a weekly SSD TRIM job
-(`/etc/cron.weekly/fstrim`). Clones [dotfiles-stow](https://github.com/simple-sketch/dotfiles-stow)
-to `~/dotfiles-stow` and links the configuration with GNU Stow.
+iwd, chrony time sync, cronie, TLP, and a weekly SSD TRIM job. Clones
+[dotfiles-stow](https://github.com/simple-sketch/dotfiles-stow) to
+`~/dotfiles-stow` and links it with GNU Stow.
 
 ## Install
 
-Requires **Void Linux x86_64 glibc**, an Intel GPU, working networking,
-and a normal user with `sudo`. Do not combine this setup with seatd or turnstile.
-
-Run as your normal user:
+Requires **Void Linux x86_64 glibc**, an Intel GPU, working networking, and a
+normal user with `sudo`. Run as that user, not with `sudo`:
 
 ```sh
 ./install.sh
 sudo reboot
 ```
 
-Log in on **tty1** to start Sway automatically. The installer can be rerun
-if a download fails.
-
-## Simplified installer
-
-For a smaller, straightforward version of the full desktop setup:
-
-```sh
-./install-simple.sh
-sudo reboot
-```
-
-Run as your normal user, **not** with `sudo`. The original `install.sh` is
-unchanged. Both scripts target the same Intel / x86_64 glibc desktop.
-
-It installs the same packages, services, and dotfiles as `install.sh`, but
-reads them from data files instead of keeping them in the script:
-
-| Path             | Contents                                       |
-| ---------------- | ---------------------------------------------- |
-| `packages/*.txt` | XBPS packages, installed in one transaction    |
-| `flatpak.txt`    | Flathub apps, installed system-wide            |
-| `services.txt`   | runit services to enable (iwd is enabled last) |
-| `etc/`           | Files copied to `/etc` when missing            |
-| `check.sh`       | Read-only check of the finished setup          |
-
-Add or remove a package by editing a list; `#` starts a comment. These files
-are used only by `install-simple.sh` and `check.sh`.
-
-It stops if a conflicting service is enabled (seatd, turnstiled, acpid, or
-another syslog, NTP, cron, or network daemon). It verifies the
-UniversalRepository key fingerprint before adding the repository. Reruns are
-safe: existing `/etc` files and the dotfiles checkout are kept, and default
-shell/editor files are moved to `~/.dotfiles-backup/<date>/` before stowing.
-There is no automatic rollback: fix the reported problem and rerun.
-
-As its **last** step it replaces `wpa_supplicant` with iwd, so Wi-Fi drops only
-after all downloads; after reboot, reconnect in Noctalia or with `iwctl`.
-
-It ends by running `./check.sh`, which only reads and reports `ok` or `FAIL`
-for services, Intel microcode in the initramfs, groups, `/etc` files, PAM,
-D-Bus, and the Sway startup. After reboot, connect Wi-Fi and run it again in a
-terminal inside Sway to also check the session, PipeWire, iwd, and chrony:
+Log in on **tty1** to start Sway, connect to Wi-Fi from Noctalia's Wi-Fi panel
+(or `iwctl`), then check the whole setup from a terminal inside Sway:
 
 ```sh
 ./check.sh
 ```
 
-It exits 1 if anything failed; fix that item and rerun. Right after boot,
-chrony may need a minute to sync the clock.
+The installer stops if a conflicting service is enabled (seatd, turnstiled,
+acpid, or another syslog, NTP, cron, or network daemon). Disable it with
+`sudo rm /var/service/<name>` and rerun.
 
-The optional fonts script remains separate.
+## What is where
 
-## Wi-Fi
+| Path               | Contents                                                |
+| ------------------ | ------------------------------------------------------- |
+| `install.sh`       | The installer; runs `check.sh` at the end               |
+| `check.sh`         | Read-only check of the finished setup                   |
+| `packages/*.txt`   | XBPS packages, installed in one transaction             |
+| `flatpak.txt`      | Flathub apps, installed system-wide                     |
+| `services.txt`     | runit services to enable (iwd is enabled last)          |
+| `etc/`             | Files copied to `/etc` when missing                     |
+| `install_fonts.sh` | Optional Noto and Nerd Fonts (large download)           |
+| `install-old.sh`   | Previous installer, kept until `install.sh` is verified |
 
-An enabled `wpa_supplicant` is left running to avoid dropping your connection.
-To switch to iwd afterward, use Ethernet or be prepared to reconnect:
-
-```sh
-sudo sv -w 15 stop wpa_supplicant
-sudo rm /var/service/wpa_supplicant
-sudo ln -s /etc/sv/iwd /var/service/iwd
-until sudo sv status iwd >/dev/null 2>&1; do sleep 1; done
-sudo sv up iwd
-sudo iwctl
-```
-
-To switch during installation instead, use `IWD_SWITCH=force ./install.sh`
-only with Ethernet available or iwd already configured.
-
-## Sound and Bluetooth
-
-Use Noctalia's panels to pair Bluetooth devices and select audio outputs.
-For music, choose the headset's A2DP profile when available.
-
-The login profile launches `dbus-run-session sway`. Sway's config starts
-`~/.config/sway/scripts/audio/start-audio.sh`, which stops audio when Sway exits.
-The `pipewire` Stow package owns the WirePlumber and pipewire-pulse drop-ins;
-the installer migrates its old example-file links to that package without
-replacing unrelated configuration.
-
-Do not run a separate PulseAudio server alongside PipeWire. Reboot once
-after updating an old setup.
+Add or remove a package by editing a list; `#` starts a comment.
 
 ## Checks
 
-```sh
-sudo sv status dbus elogind bluetoothd chronyd cronie
-chronyc tracking
-loginctl session-status
-wpctl status
-bluetoothctl show
-```
+`check.sh` changes nothing and prints `ok` or `FAIL` for each item: services,
+Intel microcode in the initramfs, groups, `/etc` files, PAM, D-Bus, and the
+Sway startup. Inside Sway it also checks the session, PipeWire, iwd, and
+chrony; elsewhere it prints `SKIP` for those. It exits 1 if anything failed:
+fix that item and run it again. Right after boot, chrony may need a minute to
+sync the clock.
 
-Sway startup logs: `~/.local/state/sway.log`. System logs: `svlogtail`.
+## Reruns and failures
+
+Every step is safe to rerun. Existing `/etc` files and the dotfiles checkout
+are kept as they are. Default `.bashrc`, `.bash_profile`, `.inputrc`, and
+`.vimrc` files are moved to `~/.dotfiles-backup/<date>/` before stowing. Stow
+changes nothing when another file conflicts; move that file away and rerun.
+
+There is no automatic rollback: fix the reported problem and run the
+installer again.
+
+## Wi-Fi
+
+iwd replaces wpa_supplicant as the installer's **last** step, so the Wi-Fi
+connection drops only after all downloads. dhcpcd keeps assigning addresses.
+After reboot, pick the network in Noctalia (or run `iwctl`) and enter the
+password once; iwd remembers it.
+
+## Sound and Bluetooth
+
+The login profile launches `dbus-run-session sway`. Sway's config starts
+`~/.config/sway/scripts/audio/start-audio.sh`, which runs PipeWire for the
+session. The `pipewire` Stow package owns the WirePlumber and pipewire-pulse
+drop-ins. Do not run a separate PulseAudio server.
+
+Use Noctalia's panels to pair Bluetooth devices and pick audio outputs.
+
+Sway logs: `~/.local/state/sway.log`. System logs: `svlogtail`.
 
 ## Optional
 
 ```sh
-./install_fonts.sh  # fonts
+./install_fonts.sh  # Noto and Nerd Fonts (large download)
+```
+
+## Old installer
+
+`install-old.sh` is the previous 905-line installer, unchanged. It keeps its
+package lists inside the script, has rollback, and leaves wpa_supplicant
+running unless started with `IWD_SWITCH=force`. It is kept only as a
+fallback: once `install.sh` and `./check.sh` pass on a fresh install, delete it:
+
+```sh
+git rm install-old.sh
 ```
