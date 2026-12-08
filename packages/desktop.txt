@@ -1,0 +1,27 @@
+# Sway + Noctalia session.
+sway
+noctalia
+foot
+kitty
+wmenu
+shikane
+wl-clipboard
+brightnessctl
+playerctl
+libnotify
+upower
+gnome-keyring
+gvfs
+
+# Portals and user directories.
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+xdg-utils
+xdg-user-dirs
+xdg-user-dirs-gtk
+
+# Look and sound.
+dejavu-fonts-ttf
+bibata-cursor-theme
+sound-theme-freedesktop

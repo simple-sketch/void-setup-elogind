@@ -1,0 +1,7 @@
+# Intel CPU microcode (nonfree) and GPU drivers (handbook: Firmware, Intel).
+intel-ucode
+linux-firmware-intel
+mesa-dri
+vulkan-loader
+mesa-vulkan-intel
+intel-video-accel # also installs intel-media-driver

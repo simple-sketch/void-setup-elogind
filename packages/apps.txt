@@ -1,0 +1,48 @@
+# Desktop apps.
+firefox
+celluloid
+luciole
+swayimg
+neovide
+newsboat
+ffmpegthumbnailer
+perl-File-MimeInfo
+ddcutil
+
+# Editors and development.
+vim
+neovim
+base-devel
+xtools
+nodejs
+openjdk25
+github-cli
+lazygit
+delta
+shellcheck
+shfmt
+man-pages-devel
+
+# CLI tools.
+yazi
+eza
+bat
+fd
+ripgrep
+fzf
+zoxide
+jq
+btop
+fastfetch
+rsync
+vsv
+
+# Media and archives.
+ffmpeg
+ImageMagick
+resvg
+poppler
+7zip
+unzip
+zip
+unrar

@@ -1,0 +1,11 @@
+# runit services enabled by install.sh (iwd is enabled last, separately).
+socklog-unix
+nanoklogd
+dbus
+elogind
+polkitd
+tlp
+tlp-pd
+chronyd
+cronie
+bluetoothd

@@ -1,0 +1,19 @@
+# System services: logging, session, time, cron, power, network.
+socklog-void
+dbus
+elogind
+polkit
+chrony
+cronie
+tlp
+tlp-pd
+iwd
+
+# Tools the installer itself uses.
+util-linux # setsid and flock for the session-scoped audio helper
+curl
+git
+stow
+flatpak
+bash
+bash-completion

@@ -1,0 +1,8 @@
+# PipeWire and Bluetooth; elogind grants device access, so no audio group.
+pipewire
+wireplumber
+wireplumber-elogind
+alsa-pipewire
+alsa-utils
+libspa-bluetooth
+bluez
