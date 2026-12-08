@@ -60,7 +60,12 @@ preflight() {
       die "$s conflicts with this setup; disable it: sudo rm /var/service/$s"
     fi
   done
+  # Ask for the password once. Long steps outlast sudo's 5-minute cache, so
+  # refresh it in the background until this script exits (-n never prompts).
   sudo -v
+  while kill -0 "$$" 2>/dev/null && sudo -n -v 2>/dev/null; do sleep 60; done &
+  sudo_keepalive=$!
+  trap 'kill "$sudo_keepalive" 2>/dev/null' EXIT
 }
 
 repos() {

@@ -15,6 +15,11 @@ normal user with `sudo`. Run as that user, not with `sudo`:
 sudo reboot
 ```
 
+It asks for your password once, at the start, and keeps sudo unlocked until it
+exits, so the rest can run unattended. On the first run it also asks to import
+the UniversalRepository key: answer `Y` only if the fingerprint shown matches
+`UNIVERSAL_FINGERPRINT` in `install.sh`.
+
 Log in on **tty1** to start Sway, connect to Wi-Fi from Noctalia's Wi-Fi panel
 (or `iwctl`), then check the whole setup from a terminal inside Sway:
 
