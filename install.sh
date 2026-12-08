@@ -695,11 +695,11 @@ run_as_user xdg-user-dirs-update
 sudo xbps-install -y dejavu-fonts-ttf
 
 # Desktop apps and CLI tools, including Git and GNU Stow for the dotfiles step.
-sudo xbps-install -y luciole ffmpegthumbnailer gvfs tldr github-cli gnome-keyring \
+sudo xbps-install -y luciole ffmpegthumbnailer gvfs github-cli gnome-keyring \
   perl-File-MimeInfo shfmt shellcheck ddcutil kitty swayimg nodejs openjdk25 delta git eza \
-  bash bash-completion stow neovide shikane alacritty wmenu vim newsboat \
+  bash bash-completion stow neovide shikane wmenu vim newsboat \
   playerctl libnotify btop fastfetch brightnessctl base-devel wl-clipboard sway foot firefox \
-  celluloid xtools vsv lazygit neovim ghostty rsync yazi bat upower \
+  celluloid xtools vsv lazygit neovim rsync yazi bat upower \
   man-pages-devel ffmpeg 7zip unzip zip unrar jq poppler fd ripgrep fzf zoxide resvg ImageMagick noctalia sound-theme-freedesktop bibata-cursor-theme
 
 
