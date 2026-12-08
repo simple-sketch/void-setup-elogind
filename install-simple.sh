@@ -25,6 +25,13 @@ die() {
 # Words from list files, without comments.
 list() { sed 's/#.*//' "$@" | xargs; }
 service_enabled() { [ -e "/var/service/$1" ] || [ -L "/var/service/$1" ]; }
+# Installed linuxX.Y kernels as pkgver, e.g. linux7.3-7.3.8_1.
+installed_kernels() { xbps-query -l | awk '{print $2}' | sed -n '/^linux[0-9][0-9.]*-[^-]*$/p'; }
+# has_ucode PKGVER: its initramfs holds early Intel microcode (file is root-only).
+has_ucode() {
+  sudo lsinitrd "/boot/initramfs-${1##*-}.img" 2>/dev/null |
+    grep -q 'kernel/x86/microcode/GenuineIntel.bin'
+}
 # Linking a service into /var/service starts it (handbook: Services).
 enable_service() {
   for s; do
@@ -77,21 +84,18 @@ repos() {
 
 packages() {
   log "Installing packages"
-  had_ucode=false
-  xbps-query intel-ucode >/dev/null 2>&1 && had_ucode=true
   # shellcheck disable=SC2046 # one word per package
   sudo xbps-install -y $(list packages/*.txt)
 
-  # The initramfs must be rebuilt once after the first intel-ucode install
-  # (handbook: Firmware). Reconfiguring each linuxX.Y runs its kernel hooks.
-  if [ "$had_ucode" = false ]; then
-    kernels=$(xbps-query -l | awk '{print $2}' |
-      sed -n 's/^\(linux[0-9][0-9.]*\)-[^-]*$/\1/p')
-    [ -n "$kernels" ] || echo "warning: no linuxX.Y package; rebuild the initramfs manually"
-    for k in $kernels; do
-      sudo xbps-reconfigure -f "$k"
-    done
-  fi
+  # intel-ucode needs an initramfs rebuild (handbook: Firmware). Checking each
+  # image instead of the package also retries a rebuild that failed earlier.
+  for k in $(installed_kernels); do
+    has_ucode "$k" && continue
+    log "Adding Intel microcode to the ${k%-*} initramfs"
+    # Reconfiguring linuxX.Y runs its kernel hooks, including dracut.
+    sudo xbps-reconfigure -f "${k%-*}" ||
+      die "initramfs rebuild for ${k%-*} failed; fix it and rerun"
+  done
 }
 
 configure() {
@@ -193,6 +197,11 @@ check() {
     expect "service $s running" running "$s"
   done
   if service_enabled wpa_supplicant; then bad "wpa_supplicant disabled"; else ok "wpa_supplicant disabled"; fi
+  kernels=$(installed_kernels)
+  [ -n "$kernels" ] || bad "linuxX.Y kernel installed"
+  for k in $kernels; do
+    expect "Intel microcode in ${k%-*} initramfs" has_ucode "$k"
+  done
   for link in /var/service/*; do
     [ -e "$link" ] || bad "broken service link $link"
   done

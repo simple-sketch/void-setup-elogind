@@ -55,9 +55,9 @@ There is no automatic rollback: fix the reported problem and rerun.
 As its **last** step it replaces `wpa_supplicant` with iwd, so Wi-Fi drops only
 after all downloads; after reboot, reconnect in Noctalia or with `iwctl`.
 
-It ends by checking services, groups, `/etc` files, PAM, D-Bus, and the Sway
-startup. After reboot, run the check again inside Sway to also test the
-session, PipeWire, iwd, and chrony:
+It ends by checking services, Intel microcode in the initramfs, groups, `/etc`
+files, PAM, D-Bus, and the Sway startup. After reboot, run the check again
+inside Sway to also test the session, PipeWire, iwd, and chrony:
 
 ```sh
 ./install-simple.sh check
