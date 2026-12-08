@@ -32,21 +32,37 @@ sudo reboot
 Run as your normal user, **not** with `sudo`. The original `install.sh` is
 unchanged. Both scripts target the same Intel / x86_64 glibc desktop.
 
-The simplified script installs the same desktop packages, configures ALSA and
-a default TLP profile, starts the runit services, clones/stows the dotfiles,
-installs Yazi plugins, and installs Zed if missing. It updates the system and
-asks you to trust the UniversalRepository key on first use; check the printed
-fingerprint before accepting.
+It installs the same packages, services, and dotfiles as `install.sh`, but
+reads them from data files instead of keeping them in the script:
 
-Reruns reuse installed packages and the existing dotfiles checkout (without
-pulling or discarding local edits). Existing TLP settings are kept. Regular
-shell/editor defaults are backed up under `~/.dotfiles-backup/`; other Stow
-conflicts stop the script rather than overwrite your files. It has no automatic
-rollback: fix a reported problem and rerun, or restore the printed backup.
+| Path             | Contents                                       |
+| ---------------- | ---------------------------------------------- |
+| `packages/*.txt` | XBPS packages, installed in one transaction    |
+| `flatpak.txt`    | Flathub apps, installed system-wide            |
+| `services.txt`   | runit services to enable (iwd is enabled last) |
+| `etc/`           | Files copied to `/etc` when missing            |
 
-An existing network service is left alone; there is no forced Wi-Fi switch.
-PipeWire runs in the user session through the dotfiles, not as a system service.
-Flathub apps (Bazaar, Flatseal) are installed as system Flatpaks.
+Add or remove a package by editing a list; `#` starts a comment. These files
+are used only by `install-simple.sh`.
+
+It stops if a conflicting service is enabled (seatd, turnstiled, acpid, or
+another syslog, NTP, cron, or network daemon). It verifies the
+UniversalRepository key fingerprint before adding the repository. Reruns are
+safe: existing `/etc` files and the dotfiles checkout are kept, and default
+shell/editor files are moved to `~/.dotfiles-backup/<date>/` before stowing.
+There is no automatic rollback: fix the reported problem and rerun.
+
+As its **last** step it replaces `wpa_supplicant` with iwd, so Wi-Fi drops only
+after all downloads; after reboot, reconnect in Noctalia or with `iwctl`.
+
+It ends by checking services, groups, `/etc` files, PAM, D-Bus, and the Sway
+startup. After reboot, run the check again inside Sway to also test the
+session, PipeWire, iwd, and chrony:
+
+```sh
+./install-simple.sh check
+```
+
 The optional fonts script remains separate.
 
 ## Wi-Fi
@@ -72,7 +88,7 @@ Use Noctalia's panels to pair Bluetooth devices and select audio outputs.
 For music, choose the headset's A2DP profile when available.
 
 The login profile launches `dbus-run-session sway`. Sway's config starts
-`~/.config/sway/scripts/start-audio.sh`, which stops audio when Sway exits.
+`~/.config/sway/scripts/audio/start-audio.sh`, which stops audio when Sway exits.
 The `pipewire` Stow package owns the WirePlumber and pipewire-pulse drop-ins;
 the installer migrates its old example-file links to that package without
 replacing unrelated configuration.
