@@ -41,9 +41,10 @@ reads them from data files instead of keeping them in the script:
 | `flatpak.txt`    | Flathub apps, installed system-wide            |
 | `services.txt`   | runit services to enable (iwd is enabled last) |
 | `etc/`           | Files copied to `/etc` when missing            |
+| `check.sh`       | Read-only check of the finished setup          |
 
 Add or remove a package by editing a list; `#` starts a comment. These files
-are used only by `install-simple.sh`.
+are used only by `install-simple.sh` and `check.sh`.
 
 It stops if a conflicting service is enabled (seatd, turnstiled, acpid, or
 another syslog, NTP, cron, or network daemon). It verifies the
@@ -55,13 +56,17 @@ There is no automatic rollback: fix the reported problem and rerun.
 As its **last** step it replaces `wpa_supplicant` with iwd, so Wi-Fi drops only
 after all downloads; after reboot, reconnect in Noctalia or with `iwctl`.
 
-It ends by checking services, Intel microcode in the initramfs, groups, `/etc`
-files, PAM, D-Bus, and the Sway startup. After reboot, run the check again
-inside Sway to also test the session, PipeWire, iwd, and chrony:
+It ends by running `./check.sh`, which only reads and reports `ok` or `FAIL`
+for services, Intel microcode in the initramfs, groups, `/etc` files, PAM,
+D-Bus, and the Sway startup. After reboot, connect Wi-Fi and run it again in a
+terminal inside Sway to also check the session, PipeWire, iwd, and chrony:
 
 ```sh
-./install-simple.sh check
+./check.sh
 ```
+
+It exits 1 if anything failed; fix that item and rerun. Right after boot,
+chrony may need a minute to sync the clock.
 
 The optional fonts script remains separate.
 
