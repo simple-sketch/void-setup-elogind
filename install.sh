@@ -856,10 +856,7 @@ sudo flatpak remote-add --system --if-not-exists \
   flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 sudo flatpak install --system --assumeyes flathub \
   io.github.kolunmi.Bazaar \
-  com.getpostman.Postman
-
-# Postman crashes under Wayland without access to the Wayland display socket.
-run_as_user flatpak override --user --socket=wayland com.getpostman.Postman
+  com.github.tchx84.Flatseal
 
 validate_sway_startup
 
