@@ -14,6 +14,6 @@ util-linux # setsid and flock for the session-scoped audio helper
 curl
 git
 stow
-flatpak
+vim # install.sh makes it the vim alternative
 bash
 bash-completion

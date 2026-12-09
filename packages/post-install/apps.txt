@@ -1,5 +1,6 @@
-# Desktop apps.
-firefox
+# Desktop apps, installed by post-install.sh.
+# (firefox and vim are in packages/install: Sway and install.sh need them.)
+flatpak # Flathub apps from flatpak.txt
 mpv # config and thumbfast in the dotfiles mpv package;
 uosc # mpv UI, loaded by mpv.conf from /usr/share/mpv
 luciole
@@ -11,7 +12,6 @@ perl-File-MimeInfo
 ddcutil
 
 # Editors and development.
-vim
 neovim
 base-devel
 xtools

@@ -3,6 +3,7 @@ sway
 noctalia
 foot
 kitty
+firefox # $browser in the Sway config
 wmenu
 shikane
 wl-clipboard

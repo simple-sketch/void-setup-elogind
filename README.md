@@ -8,24 +8,30 @@ iwd, chrony time sync, cronie, TLP, and a weekly SSD TRIM job. Clones
 ## Install
 
 Requires **Void Linux x86_64 glibc**, an Intel GPU, working networking, and a
-normal user with `sudo`. Run as that user, not with `sudo`:
+normal user with `sudo`. Run as that user, not with `sudo`. Installation has
+two phases with a reboot in between:
 
 ```sh
-./install.sh
+./install.sh       # phase 1: base system, Sway + Noctalia, dotfiles, iwd
 sudo reboot
+# log in on tty1 (starts Sway), connect Wi-Fi in Noctalia or with iwctl
+./post-install.sh  # phase 2: apps, fonts, yazi plugins, Zed, Flatpak apps
 ```
 
-It asks for your password once, at the start, and keeps sudo unlocked until it
-exits, so the rest can run unattended. On the first run it also asks to import
-the UniversalRepository key: answer `Y` only if the fingerprint shown matches
-`UNIVERSAL_FINGERPRINT` in `install.sh`.
+**Phase 1** (`install.sh`) installs `packages/install/*.txt` and sets up
+everything needed to boot into a working desktop: services, Intel microcode,
+PipeWire, Bluetooth, the dotfiles, and iwd. It ends with `./check.sh install`.
 
-Log in on **tty1** to start Sway, connect to Wi-Fi from Noctalia's Wi-Fi panel
-(or `iwctl`), then check the whole setup from a terminal inside Sway:
+**Phase 2** (`post-install.sh`) updates the system, then installs
+`packages/post-install/*.txt` (apps and fonts, including Nerd Fonts), yazi
+plugins (`ya pkg install`), Zed, and the Flathub apps. It refuses to start
+until phase 1 is complete, and ends with the full `./check.sh`. Run it from a
+terminal inside Sway so the session checks run too.
 
-```sh
-./check.sh
-```
+Each script asks for your password once, at the start, and keeps sudo unlocked
+until it exits, so the rest can run unattended. On the first run `install.sh`
+also asks to import the UniversalRepository key: answer `Y` only if the
+fingerprint shown matches `UNIVERSAL_FINGERPRINT` in `install.sh`.
 
 The installer stops if a conflicting service is enabled (seatd, turnstiled,
 acpid, or another syslog, NTP, cron, or network daemon). Disable it with
@@ -33,42 +39,49 @@ acpid, or another syslog, NTP, cron, or network daemon). Disable it with
 
 ## What is where
 
-| Path               | Contents                                                |
-| ------------------ | ------------------------------------------------------- |
-| `install.sh`       | The installer; runs `check.sh` at the end               |
-| `check.sh`         | Read-only check of the finished setup                   |
-| `packages/*.txt`   | XBPS packages, installed in one transaction             |
-| `flatpak.txt`      | Flathub apps, installed system-wide                     |
-| `services.txt`     | runit services to enable (iwd is enabled last)          |
-| `etc/`             | Files copied to `/etc` when missing                     |
-| `install_fonts.sh` | Optional Noto and Nerd Fonts (large download)           |
-| `install-old.sh`   | Previous installer, kept until `install.sh` is verified |
+| Path                          | Contents                                          |
+| ----------------------------- | ------------------------------------------------- |
+| `install.sh`                  | Phase 1; runs `check.sh install` at the end       |
+| `post-install.sh`             | Phase 2, after reboot; runs `check.sh` at the end |
+| `check.sh`                    | Read-only check: `install` (phase 1) or all       |
+| `lib.sh`                      | Helpers shared by the three scripts               |
+| `packages/install/*.txt`      | Phase 1 XBPS packages (base system, desktop)      |
+| `packages/post-install/*.txt` | Phase 2 XBPS packages (apps, fonts)               |
+| `flatpak.txt`                 | Flathub apps, installed system-wide in phase 2    |
+| `services.txt`                | runit services to enable (iwd is enabled last)    |
+| `etc/`                        | Files copied to `/etc` when missing               |
 
-Add or remove a package by editing a list; `#` starts a comment.
+Add or remove a package by editing a list; `#` starts a comment. Put it in
+`packages/install` only if the desktop needs it on first boot (the Sway
+config's terminal and browser, or a tool `install.sh` itself uses); everything
+else goes in `packages/post-install`.
 
 ## Checks
 
-`check.sh` changes nothing and prints `ok` or `FAIL` for each item: services,
-Intel microcode in the initramfs, groups, `/etc` files, PAM, D-Bus, the Sway
-startup, and mpv's uosc and thumbfast. Inside Sway it also checks the session, PipeWire, iwd, and
-chrony; elsewhere it prints `SKIP` for those. It exits 1 if anything failed:
+`check.sh` changes nothing and prints `ok` or `FAIL` for each item. Phase 1
+checks: installed packages, services, Intel microcode in the initramfs, groups,
+`/etc` files, PAM, D-Bus, and the Sway startup. Phase 2 checks (skipped by
+`./check.sh install`): installed apps and fonts, mpv's uosc and thumbfast, Nerd
+Fonts in fontconfig, Zed, and the Flatpak apps. Inside Sway it also checks the
+session, PipeWire, iwd, and chrony; elsewhere it prints `SKIP` for those. It exits 1 if anything failed:
 fix that item and run it again. Right after boot, chrony may need a minute to
 sync the clock.
 
 ## Reruns and failures
 
-Every step is safe to rerun. Existing `/etc` files and the dotfiles checkout
+Every step of both scripts is safe to rerun. Existing `/etc` files and the dotfiles checkout
 are kept as they are. Default `.bashrc`, `.bash_profile`, `.inputrc`, and
 `.vimrc` files are moved to `~/.dotfiles-backup/<date>/` before stowing. Stow
 changes nothing when another file conflicts; move that file away and rerun.
 
-There is no automatic rollback: fix the reported problem and run the
-installer again.
+There is no automatic rollback: fix the reported problem and run the same
+script again.
 
 ## Wi-Fi
 
-iwd replaces wpa_supplicant as the installer's **last** step, so the Wi-Fi
-connection drops only after all downloads. dhcpcd keeps assigning addresses.
+iwd replaces wpa_supplicant as the **last** step of `install.sh`, so the Wi-Fi
+connection drops only after all phase 1 downloads. Phase 2 downloads run after
+the reboot, over iwd. dhcpcd keeps assigning addresses.
 After reboot, pick the network in Noctalia (or run `iwctl`) and enter the
 password once; iwd remembers it.
 
@@ -94,20 +107,3 @@ dotfiles make mpv the default video and audio app and put it on workspace 5.
 yt-dlp and mpv-mpris are not installed: mpv plays local files and direct
 media URLs, and the media keys and Noctalia's media controls (MPRIS) do not
 reach it.
-
-## Optional
-
-```sh
-./install_fonts.sh  # Noto and Nerd Fonts (large download)
-```
-
-## Old installer
-
-`install-old.sh` is the previous 905-line installer, unchanged. It keeps its
-package lists inside the script, has rollback, and leaves wpa_supplicant
-running unless started with `IWD_SWITCH=force`. It is kept only as a
-fallback: once `install.sh` and `./check.sh` pass on a fresh install, delete it:
-
-```sh
-git rm install-old.sh
-```

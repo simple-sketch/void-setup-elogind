@@ -1,0 +1,5 @@
+# Desktop fonts (formerly install_fonts.sh). nerd-fonts is a large download:
+# icon-patched fonts for terminals, editors, and status bars.
+noto-fonts-ttf
+noto-fonts-emoji
+nerd-fonts

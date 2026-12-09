@@ -1,15 +1,22 @@
 #!/bin/sh
 
-# Check the setup made by install.sh; changes nothing and is safe to rerun.
-# install.sh runs it at the end. Run it again after reboot, in a terminal
-# inside Sway, to also check the session (PipeWire, iwd, chrony).
-# Exits 1 if any check fails.
+# Check the setup; changes nothing and is safe to rerun. Exits 1 if any
+# check fails.
+#   ./check.sh install  phase 1 only (install.sh runs this at the end)
+#   ./check.sh          phase 1 and phase 2 (post-install.sh runs this)
+# Inside Sway it also checks the session (PipeWire, iwd, chrony).
 
 set -eu
 cd "$(dirname "$0")"
+# shellcheck source=lib.sh
+. ./lib.sh
+
+case ${1:-all} in
+install | all) mode=${1:-all} ;;
+*) die "usage: $0 [install|all]" ;;
+esac
 
 failed=0
-log() { printf '==> %s\n' "$*"; }
 ok() { printf '  ok    %s\n' "$1"; }
 bad() {
   printf '  FAIL  %s\n' "$1"
@@ -21,9 +28,6 @@ expect() {
   shift
   if "$@" >/dev/null 2>&1; then ok "$desc"; else bad "$desc"; fi
 }
-# Words from list files, without comments.
-list() { sed 's/#.*//' "$@" | xargs; }
-service_enabled() { [ -e "/var/service/$1" ] || [ -L "/var/service/$1" ]; }
 # runsvdir picks up new links within a few seconds.
 running() {
   i=0
@@ -33,21 +37,17 @@ running() {
     sleep 1
   done
 }
-# Installed linuxX.Y kernels as pkgver, e.g. linux7.3-7.3.8_1.
-installed_kernels() { xbps-query -l | awk '{print $2}' | sed -n '/^linux[0-9][0-9.]*-[^-]*$/p'; }
-# has_ucode PKGVER: its initramfs holds early Intel microcode (file is root-only).
-has_ucode() {
-  sudo lsinitrd "/boot/initramfs-${1##*-}.img" 2>/dev/null |
-    grep -q 'kernel/x86/microcode/GenuineIntel.bin'
+# expect_packages FILE...: every package from the lists is installed.
+expect_packages() {
+  missing=$(missing_packages "$@")
+  if [ -z "$missing" ]; then ok "packages from $*"; else bad "packages from $* (missing: ${missing% })"; fi
 }
 
-if [ "$(id -u)" -eq 0 ]; then
-  echo "error: run as your normal user, not root" >&2
-  exit 1
-fi
+require_user
 sudo -v # ask for the password once, before the output starts
 
-log "Checking the system"
+log "Checking the system (install.sh)"
+expect_packages packages/install/*.txt
 # shellcheck disable=SC2046 # one word per service
 for s in $(list services.txt) iwd; do
   expect "service $s running" running "$s"
@@ -78,12 +78,26 @@ expect ".bash_profile starts Sway" grep -Eq \
 expect "Sway starts the audio helper" grep -Eq \
   '^[[:space:]]*exec[[:space:]].*scripts/audio/start-audio[.]sh' "$HOME/.config/sway/config"
 expect "audio helper executable" test -x "$HOME/.config/sway/scripts/audio/start-audio.sh"
-# mpv.conf loads uosc and its fonts from these package paths.
-expect "mpv loads uosc" grep -qx 'script=/usr/share/mpv/scripts/uosc' "$HOME/.config/mpv/mpv.conf"
-expect "mpv thumbfast script" test -f "$HOME/.config/mpv/scripts/thumbfast.lua"
-for f in scripts/uosc/main.lua fonts/uosc_icons.otf fonts/uosc_textures.ttf; do
-  expect "/usr/share/mpv/$f" test -f "/usr/share/mpv/$f"
-done
+
+if [ "$mode" = all ]; then
+  log "Checking apps and fonts (post-install.sh)"
+  expect_packages packages/post-install/*.txt
+  # mpv.conf loads uosc and its fonts from these package paths.
+  expect "mpv loads uosc" grep -qx 'script=/usr/share/mpv/scripts/uosc' "$HOME/.config/mpv/mpv.conf"
+  expect "mpv thumbfast script" test -f "$HOME/.config/mpv/scripts/thumbfast.lua"
+  for f in scripts/uosc/main.lua fonts/uosc_icons.otf fonts/uosc_textures.ttf; do
+    expect "/usr/share/mpv/$f" test -f "/usr/share/mpv/$f"
+  done
+  expect "Nerd Fonts in fontconfig" sh -c 'fc-list : family | grep -q "Nerd Font"'
+  expect "Zed installed" sh -c 'command -v zed || test -x "$HOME/.local/bin/zed"'
+  expect "Flathub remote" sh -c 'flatpak remotes --system --columns=name | grep -qx flathub'
+  # shellcheck disable=SC2046 # one word per app
+  for app in $(list flatpak.txt); do
+    expect "Flatpak $app" flatpak info --system "$app"
+  done
+else
+  echo "  SKIP  apps and fonts: run ./post-install.sh after reboot"
+fi
 
 # These need a logged-in Sway session.
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
@@ -94,7 +108,7 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   expect "iwd (iwctl station list)" iwctl station list
   expect "clock synchronized (chrony)" sh -c 'chronyc tracking | grep -q "Leap status *: Normal"'
 else
-  echo "  SKIP  session checks: after reboot run ./check.sh in a terminal inside Sway"
+  echo "  SKIP  session checks: run ./check.sh in a terminal inside Sway"
 fi
 
 if [ "$failed" -ne 0 ]; then

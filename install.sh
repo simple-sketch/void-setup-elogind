@@ -1,56 +1,25 @@
 #!/bin/sh
 
-# Void Linux (x86_64 glibc, Intel) -> Sway + Noctalia with elogind, PipeWire,
-# Bluetooth, and iwd, then stow the matching dotfiles. Run as your normal
-# user; sudo is used where needed. Every step is safe to rerun: existing files
-# are kept, and on failure you fix the reported problem and run it again.
+# Phase 1 of 2. Void Linux (x86_64 glibc, Intel) -> Sway + Noctalia with
+# elogind, PipeWire, Bluetooth, and iwd, then stow the matching dotfiles.
+# Run as your normal user; sudo is used where needed. Every step is safe to
+# rerun: existing files are kept, and on failure you fix the reported problem
+# and run it again.
 #
-# Ends by running ./check.sh; run that again after reboot, inside Sway.
+# Ends by running ./check.sh install. Then reboot, connect Wi-Fi, and run
+# ./post-install.sh inside Sway for the apps, fonts, Zed, and Flatpak.
 
 set -eu
 cd "$(dirname "$0")"
+# shellcheck source=lib.sh
+. ./lib.sh
 
-DOTFILES_REPO=https://github.com/simple-sketch/dotfiles-stow
-DOTFILES_DIR=$HOME/dotfiles-stow
 UNIVERSAL_REPO=https://universalrepo.pages.dev/void
 # Published at https://universalrepo.pages.dev/wiki/install/void
 UNIVERSAL_FINGERPRINT=0f:fa:c3:8e:fd:cd:c9:52:88:f0:34:ca:df:6c:c6:fa
 
-log() { printf '==> %s\n' "$*"; }
-die() {
-  printf 'error: %s\n' "$*" >&2
-  exit 1
-}
-# Words from list files, without comments.
-list() { sed 's/#.*//' "$@" | xargs; }
-service_enabled() { [ -e "/var/service/$1" ] || [ -L "/var/service/$1" ]; }
-# Installed linuxX.Y kernels as pkgver, e.g. linux7.3-7.3.8_1.
-installed_kernels() { xbps-query -l | awk '{print $2}' | sed -n '/^linux[0-9][0-9.]*-[^-]*$/p'; }
-# has_ucode PKGVER: its initramfs holds early Intel microcode (file is root-only).
-has_ucode() {
-  sudo lsinitrd "/boot/initramfs-${1##*-}.img" 2>/dev/null |
-    grep -q 'kernel/x86/microcode/GenuineIntel.bin'
-}
-# Linking a service into /var/service starts it (handbook: Services).
-enable_service() {
-  for s; do
-    [ -d "/etc/sv/$s" ] || die "no such service: /etc/sv/$s"
-    service_enabled "$s" || sudo ln -s "/etc/sv/$s" /var/service/
-  done
-}
-# put PATH [MODE]: copy etc/PATH to /etc/PATH unless that already exists.
-put() {
-  if [ -e "/etc/$1" ]; then
-    cmp -s "etc/$1" "/etc/$1" || echo "keeping existing /etc/$1"
-  else
-    sudo install -Dm "${2:-644}" "etc/$1" "/etc/$1"
-  fi
-}
-
 preflight() {
-  [ "$(id -u)" -ne 0 ] || die "run as your normal user, not root"
-  [ "$(xbps-uhelper arch 2>/dev/null)" = x86_64 ] ||
-    die "requires Void Linux x86_64 glibc"
+  require_user
   # One daemon per job. acpid handles the same ACPI events as elogind
   # (handbook: Power Management).
   for s in seatd turnstiled acpid rsyslogd syslog-ng metalog isc-ntpd \
@@ -60,12 +29,7 @@ preflight() {
       die "$s conflicts with this setup; disable it: sudo rm /var/service/$s"
     fi
   done
-  # Ask for the password once. Long steps outlast sudo's 5-minute cache, so
-  # refresh it in the background until this script exits (-n never prompts).
-  sudo -v
-  while kill -0 "$$" 2>/dev/null && sudo -n -v 2>/dev/null; do sleep 60; done &
-  sudo_keepalive=$!
-  trap 'kill "$sudo_keepalive" 2>/dev/null' EXIT
+  keep_sudo
 }
 
 repos() {
@@ -87,9 +51,9 @@ repos() {
 }
 
 packages() {
-  log "Installing packages"
+  log "Installing base packages"
   # shellcheck disable=SC2046 # one word per package
-  sudo xbps-install -y $(list packages/*.txt)
+  sudo xbps-install -y $(list packages/install/*.txt)
 
   # intel-ucode needs an initramfs rebuild (handbook: Firmware). Checking each
   # image instead of the package also retries a rebuild that failed earlier.
@@ -142,24 +106,6 @@ dotfiles() {
   # shellcheck disable=SC2035
   (cd "$DOTFILES_DIR" && stow --target="$HOME" */) ||
     die "Stow found conflicting files (listed above); move them away and rerun"
-  ya pkg install
-}
-
-extras() {
-  if ! command -v zed >/dev/null && [ ! -x "$HOME/.local/bin/zed" ]; then
-    log "Installing Zed"
-    # Download fully first so a broken transfer never runs half a script.
-    zed_installer=$(mktemp)
-    curl -fL --retry 3 -o "$zed_installer" https://zed.dev/install.sh
-    ZED_CHANNEL=stable sh "$zed_installer"
-    rm -f "$zed_installer"
-  fi
-
-  log "Installing Flatpak apps from Flathub"
-  sudo flatpak remote-add --system --if-not-exists \
-    flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-  # shellcheck disable=SC2046
-  sudo flatpak install --system --assumeyes flathub $(list flatpak.txt)
 }
 
 # Last step: stopping wpa_supplicant drops Wi-Fi, so nothing may download after it.
@@ -173,13 +119,12 @@ wifi() {
   enable_service iwd
 }
 
-[ $# -eq 0 ] || die "usage: $0 (to only check the setup, run ./check.sh)"
+[ $# -eq 0 ] || die "usage: $0 (phase 2 is ./post-install.sh; to only check, run ./check.sh)"
 preflight
 repos
 packages
 configure
 dotfiles
-extras
 wifi
-./check.sh || die "installed, but some checks failed (FAIL above); fix them and rerun"
-log "Done. Reboot, log in on tty1 to start Sway, connect Wi-Fi in Noctalia or with iwctl, then run ./check.sh"
+./check.sh install || die "installed, but some checks failed (FAIL above); fix them and rerun"
+log "Phase 1 done. Reboot, log in on tty1 to start Sway, connect Wi-Fi in Noctalia or with iwctl, then run ./post-install.sh"
