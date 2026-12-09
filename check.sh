@@ -78,6 +78,12 @@ expect ".bash_profile starts Sway" grep -Eq \
 expect "Sway starts the audio helper" grep -Eq \
   '^[[:space:]]*exec[[:space:]].*scripts/audio/start-audio[.]sh' "$HOME/.config/sway/config"
 expect "audio helper executable" test -x "$HOME/.config/sway/scripts/audio/start-audio.sh"
+# mpv.conf loads uosc and its fonts from these package paths.
+expect "mpv loads uosc" grep -qx 'script=/usr/share/mpv/scripts/uosc' "$HOME/.config/mpv/mpv.conf"
+expect "mpv thumbfast script" test -f "$HOME/.config/mpv/scripts/thumbfast.lua"
+for f in scripts/uosc/main.lua fonts/uosc_icons.otf fonts/uosc_textures.ttf; do
+  expect "/usr/share/mpv/$f" test -f "/usr/share/mpv/$f"
+done
 
 # These need a logged-in Sway session.
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then

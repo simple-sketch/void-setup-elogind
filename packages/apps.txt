@@ -1,6 +1,7 @@
 # Desktop apps.
 firefox
-celluloid
+mpv # config and thumbfast in the dotfiles mpv package;
+uosc # mpv UI, loaded by mpv.conf from /usr/share/mpv
 luciole
 swayimg
 neovide

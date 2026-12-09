@@ -49,8 +49,8 @@ Add or remove a package by editing a list; `#` starts a comment.
 ## Checks
 
 `check.sh` changes nothing and prints `ok` or `FAIL` for each item: services,
-Intel microcode in the initramfs, groups, `/etc` files, PAM, D-Bus, and the
-Sway startup. Inside Sway it also checks the session, PipeWire, iwd, and
+Intel microcode in the initramfs, groups, `/etc` files, PAM, D-Bus, the Sway
+startup, and mpv's uosc and thumbfast. Inside Sway it also checks the session, PipeWire, iwd, and
 chrony; elsewhere it prints `SKIP` for those. It exits 1 if anything failed:
 fix that item and run it again. Right after boot, chrony may need a minute to
 sync the clock.
@@ -82,6 +82,18 @@ drop-ins. Do not run a separate PulseAudio server.
 Use Noctalia's panels to pair Bluetooth devices and pick audio outputs.
 
 Sway logs: `~/.local/state/sway.log`. System logs: `svlogtail`.
+
+## Video
+
+`mpv` is the video player, with the `uosc` UI from the Void repositories and
+[thumbfast](https://github.com/po5/thumbfast) seekbar thumbnails. The `mpv` Stow
+package's `mpv.conf` loads uosc and its fonts straight from `/usr/share/mpv`;
+`thumbfast.lua` is kept in that package because Void does not package it. The
+dotfiles make mpv the default video and audio app and put it on workspace 5.
+
+yt-dlp and mpv-mpris are not installed: mpv plays local files and direct
+media URLs, and the media keys and Noctalia's media controls (MPRIS) do not
+reach it.
 
 ## Optional
 
