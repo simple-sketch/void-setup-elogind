@@ -1,7 +1,8 @@
 #!/bin/sh
 
 # Phase 1 of 2. Void Linux (x86_64 glibc, Intel) -> Sway + Noctalia with
-# elogind, PipeWire, Bluetooth, and iwd, then stow the matching dotfiles.
+# elogind, PipeWire, Bluetooth, and NetworkManager with the iwd Wi-Fi
+# backend, then stow the matching dotfiles.
 # Run as your normal user; sudo is used where needed. Every step is safe to
 # rerun: existing files are kept, and on failure you fix the reported problem
 # and run it again.
@@ -24,7 +25,7 @@ preflight() {
   # (handbook: Power Management).
   for s in seatd turnstiled acpid rsyslogd syslog-ng metalog isc-ntpd \
     openntpd busybox-ntpd dcron fcron snooze-hourly snooze-daily \
-    snooze-weekly snooze-monthly NetworkManager connmand wicd; do
+    snooze-weekly snooze-monthly connmand wicd; do
     if service_enabled "$s"; then
       die "$s conflicts with this setup; disable it: sudo rm /var/service/$s"
     fi
@@ -68,8 +69,9 @@ packages() {
 
 configure() {
   log "Configuring the system"
-  # wheel lets the user (and Noctalia) control iwd.
-  sudo usermod -aG socklog,video,bluetooth,wheel "$(id -un)"
+  # network lets the user (and Noctalia) control NetworkManager without a
+  # password (Void's polkit rule); wheel lets iwctl talk to iwd.
+  sudo usermod -aG socklog,video,bluetooth,wheel,network "$(id -un)"
   put tlp.d/99-default-power-saver.conf
   put cron.weekly/fstrim 755
   # Route ALSA clients through PipeWire (handbook: PipeWire).
@@ -108,15 +110,29 @@ dotfiles() {
     die "Stow found conflicting files (listed above); move them away and rerun"
 }
 
-# Last step: stopping wpa_supplicant drops Wi-Fi, so nothing may download after it.
-wifi() {
-  log "Switching Wi-Fi to iwd"
-  if service_enabled wpa_supplicant; then
-    echo "Wi-Fi disconnects now; reconnect after reboot in Noctalia or with iwctl"
-    sudo sv down wpa_supplicant || true # free the interface before iwd starts
-    sudo rm /var/service/wpa_supplicant
-  fi
-  enable_service iwd
+# Last step: stopping wpa_supplicant and dhcpcd drops the network, so the
+# packages are installed first and nothing may download after the switch.
+# NetworkManager replaces both: it does DHCP itself and drives Wi-Fi through
+# iwd (etc/NetworkManager/conf.d/wifi_backend.conf).
+network() {
+  log "Installing NetworkManager and iwd"
+  # shellcheck disable=SC2046 # one word per package
+  sudo xbps-install -y $(list packages/network.txt)
+  put NetworkManager/conf.d/wifi_backend.conf
+  put iwd/main.conf
+
+  log "Switching networking to NetworkManager with iwd"
+  warned=
+  for link in /var/service/wpa_supplicant /var/service/dhcpcd*; do
+    service_enabled "${link#/var/service/}" || continue
+    [ -n "$warned" ] ||
+      echo "The network disconnects now; reconnect after reboot in Noctalia or with nmtui"
+    warned=1
+    sudo sv down "$link" || true # free the interfaces before NetworkManager starts
+    sudo rm "$link"
+  done
+  # iwd first: NetworkManager finds it on D-Bus.
+  enable_service iwd NetworkManager
 }
 
 [ $# -eq 0 ] || die "usage: $0 (phase 2 is ./post-install.sh; to only check, run ./check.sh)"
@@ -125,6 +141,6 @@ repos
 packages
 configure
 dotfiles
-wifi
+network
 ./check.sh install || die "installed, but some checks failed (FAIL above); fix them and rerun"
-log "Phase 1 done. Reboot, log in on tty1 to start Sway, connect Wi-Fi in Noctalia or with iwctl, then run ./post-install.sh"
+log "Phase 1 done. Reboot, log in on tty1 to start Sway, connect Wi-Fi in Noctalia or with nmtui, then run ./post-install.sh"

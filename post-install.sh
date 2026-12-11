@@ -1,6 +1,7 @@
 #!/bin/sh
 
-# Phase 2 of 2. Run after install.sh, a reboot, and connecting Wi-Fi (iwd):
+# Phase 2 of 2. Run after install.sh, a reboot, and connecting Wi-Fi
+# (NetworkManager with iwd):
 # installs the apps and fonts from packages/post-install, yazi plugins, Zed,
 # and the Flathub apps. Run as your normal user, ideally in a terminal inside
 # Sway. Every step is safe to rerun.
@@ -14,13 +15,15 @@ cd "$(dirname "$0")"
 
 preflight() {
   require_user
-  # Phase 1 must be complete: its packages, the dotfiles, and iwd.
+  # Phase 1 must be complete: its packages, the dotfiles, and the network.
   # shellcheck disable=SC2046
-  missing=$(missing_packages packages/install/*.txt)
+  missing=$(missing_packages packages/install/*.txt packages/network.txt)
   [ -z "$missing" ] || die "base packages missing ($missing); run ./install.sh first"
   [ -d "$DOTFILES_DIR" ] || die "$DOTFILES_DIR missing; run ./install.sh first"
-  service_enabled iwd ||
-    die "iwd is not enabled; run ./install.sh first, then reboot"
+  for s in iwd NetworkManager; do
+    service_enabled "$s" ||
+      die "$s is not enabled; run ./install.sh first, then reboot"
+  done
   keep_sudo
 }
 
@@ -28,7 +31,7 @@ packages() {
   log "Updating the system"
   # A partial update can break shared libraries, so update before installing.
   sudo xbps-install -Syu xbps ||
-    die "cannot reach the repositories; connect Wi-Fi in Noctalia or with iwctl and rerun"
+    die "cannot reach the repositories; connect Wi-Fi in Noctalia or with nmtui and rerun"
   sudo xbps-install -Syu
 
   log "Installing apps and fonts"

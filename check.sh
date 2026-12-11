@@ -4,7 +4,7 @@
 # check fails.
 #   ./check.sh install  phase 1 only (install.sh runs this at the end)
 #   ./check.sh          phase 1 and phase 2 (post-install.sh runs this)
-# Inside Sway it also checks the session (PipeWire, iwd, chrony).
+# Inside Sway it also checks the session (PipeWire, NetworkManager, chrony).
 
 set -eu
 cd "$(dirname "$0")"
@@ -47,12 +47,15 @@ require_user
 sudo -v # ask for the password once, before the output starts
 
 log "Checking the system (install.sh)"
-expect_packages packages/install/*.txt
+expect_packages packages/install/*.txt packages/network.txt
 # shellcheck disable=SC2046 # one word per service
-for s in $(list services.txt) iwd; do
+for s in $(list services.txt) iwd NetworkManager; do
   expect "service $s running" running "$s"
 done
-if service_enabled wpa_supplicant; then bad "wpa_supplicant disabled"; else ok "wpa_supplicant disabled"; fi
+# NetworkManager replaces both (install.sh network step).
+for s in wpa_supplicant dhcpcd; do
+  if ls -d /var/service/"$s"* >/dev/null 2>&1; then bad "$s disabled"; else ok "$s disabled"; fi
+done
 for link in /var/service/*; do
   [ -e "$link" ] || bad "broken service link $link"
 done
@@ -61,13 +64,16 @@ kernels=$(installed_kernels)
 for k in $kernels; do
   expect "Intel microcode in ${k%-*} initramfs" has_ucode "$k"
 done
-for g in socklog video bluetooth wheel; do
+for g in socklog video bluetooth wheel network; do
   expect "user in group $g" sh -c 'id -nG "$1" | tr " " "\n" | grep -qx "$2"' sh "$(id -un)" "$g"
 done
 for f in xbps.d/10-universalrepository.conf tlp.d/99-default-power-saver.conf \
+  NetworkManager/conf.d/wifi_backend.conf iwd/main.conf \
   alsa/conf.d/50-pipewire.conf alsa/conf.d/99-pipewire-default.conf; do
   expect "/etc/$f" test -e "/etc/$f"
 done
+expect "NetworkManager uses iwd for Wi-Fi" sh -c \
+  'NetworkManager --print-config | grep -Eqx "wifi[.]backend=iwd"'
 expect "/etc/cron.weekly/fstrim executable" test -x /etc/cron.weekly/fstrim
 expect "elogind in PAM" grep -Eq '^[[:space:]]*-?session[[:space:]].*pam_elogind[.]so' \
   /etc/pam.d/system-login
@@ -105,6 +111,7 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   expect "elogind session" loginctl session-status
   expect "XDG_RUNTIME_DIR" test -d "${XDG_RUNTIME_DIR:-/nonexistent}"
   expect "PipeWire (wpctl status)" wpctl status
+  expect "NetworkManager (nmcli general)" nmcli general
   expect "iwd (iwctl station list)" iwctl station list
   expect "clock synchronized (chrony)" sh -c 'chronyc tracking | grep -q "Leap status *: Normal"'
 else

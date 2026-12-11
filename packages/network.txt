@@ -1,0 +1,4 @@
+# Networking, installed by install.sh as its last step, right before it
+# replaces wpa_supplicant and dhcpcd with these services.
+iwd
+NetworkManager # uses iwd for Wi-Fi (etc/NetworkManager/conf.d)

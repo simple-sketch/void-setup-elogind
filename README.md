@@ -1,8 +1,8 @@
 # Void Linux · Sway + Noctalia
 
 Sets up an Intel desktop with Sway, Noctalia, elogind, PipeWire, Bluetooth,
-iwd, chrony time sync, cronie, TLP, and a weekly SSD TRIM job. Clones
-[dotfiles-stow](https://github.com/simple-sketch/dotfiles-stow) to
+NetworkManager with the iwd Wi-Fi backend, chrony time sync, cronie, TLP, and
+a weekly SSD TRIM job. Clones [dotfiles-stow](https://github.com/simple-sketch/dotfiles-stow) to
 `~/dotfiles-stow` and links it with GNU Stow.
 
 ## Install
@@ -12,15 +12,16 @@ normal user with `sudo`. Run as that user, not with `sudo`. Installation has
 two phases with a reboot in between:
 
 ```sh
-./install.sh       # phase 1: base system, Sway + Noctalia, dotfiles, iwd
+./install.sh       # phase 1: base system, Sway + Noctalia, dotfiles, NetworkManager + iwd
 sudo reboot
-# log in on tty1 (starts Sway), connect Wi-Fi in Noctalia or with iwctl
+# log in on tty1 (starts Sway), connect Wi-Fi in Noctalia or with nmtui
 ./post-install.sh  # phase 2: apps, fonts, yazi plugins, Zed, Flatpak apps
 ```
 
 **Phase 1** (`install.sh`) installs `packages/install/*.txt` and sets up
 everything needed to boot into a working desktop: services, Intel microcode,
-PipeWire, Bluetooth, the dotfiles, and iwd. It ends with `./check.sh install`.
+PipeWire, Bluetooth, the dotfiles, and NetworkManager with iwd. It ends with
+`./check.sh install`.
 
 **Phase 2** (`post-install.sh`) updates the system, then installs
 `packages/post-install/*.txt` (apps and fonts, including Nerd Fonts), yazi
@@ -34,7 +35,7 @@ also asks to import the UniversalRepository key: answer `Y` only if the
 fingerprint shown matches `UNIVERSAL_FINGERPRINT` in `install.sh`.
 
 The installer stops if a conflicting service is enabled (seatd, turnstiled,
-acpid, or another syslog, NTP, cron, or network daemon). Disable it with
+acpid, or another syslog, NTP, or cron daemon, connmand, or wicd). Disable it with
 `sudo rm /var/service/<name>` and rerun.
 
 ## What is where
@@ -46,9 +47,10 @@ acpid, or another syslog, NTP, cron, or network daemon). Disable it with
 | `check.sh`                    | Read-only check: `install` (phase 1) or all       |
 | `lib.sh`                      | Helpers shared by the three scripts               |
 | `packages/install/*.txt`      | Phase 1 XBPS packages (base system, desktop)      |
+| `packages/network.txt`        | iwd and NetworkManager, installed last in phase 1 |
 | `packages/post-install/*.txt` | Phase 2 XBPS packages (apps, fonts)               |
 | `flatpak.txt`                 | Flathub apps, installed system-wide in phase 2    |
-| `services.txt`                | runit services to enable (iwd is enabled last)    |
+| `services.txt`                | runit services to enable (network ones last)      |
 | `etc/`                        | Files copied to `/etc` when missing               |
 
 Add or remove a package by editing a list; `#` starts a comment. Put it in
@@ -60,10 +62,10 @@ else goes in `packages/post-install`.
 
 `check.sh` changes nothing and prints `ok` or `FAIL` for each item. Phase 1
 checks: installed packages, services, Intel microcode in the initramfs, groups,
-`/etc` files, PAM, D-Bus, and the Sway startup. Phase 2 checks (skipped by
+`/etc` files, the NetworkManager Wi-Fi backend, PAM, D-Bus, and the Sway startup. Phase 2 checks (skipped by
 `./check.sh install`): installed apps and fonts, mpv's uosc and thumbfast, Nerd
 Fonts in fontconfig, Zed, and the Flatpak apps. Inside Sway it also checks the
-session, PipeWire, iwd, and chrony; elsewhere it prints `SKIP` for those. It exits 1 if anything failed:
+session, PipeWire, NetworkManager, iwd, and chrony; elsewhere it prints `SKIP` for those. It exits 1 if anything failed:
 fix that item and run it again. Right after boot, chrony may need a minute to
 sync the clock.
 
@@ -79,11 +81,20 @@ script again.
 
 ## Wi-Fi
 
-iwd replaces wpa_supplicant as the **last** step of `install.sh`, so the Wi-Fi
-connection drops only after all phase 1 downloads. Phase 2 downloads run after
-the reboot, over iwd. dhcpcd keeps assigning addresses.
-After reboot, pick the network in Noctalia (or run `iwctl`) and enter the
-password once; iwd remembers it.
+NetworkManager manages the network, with iwd as its Wi-Fi backend
+(`etc/NetworkManager/conf.d/wifi_backend.conf`). NetworkManager also does DHCP,
+so iwd's own network configuration stays off (`etc/iwd/main.conf`).
+
+The **last** step of `install.sh` installs `packages/network.txt`, then
+removes the installer's wpa_supplicant and dhcpcd services and enables iwd and
+NetworkManager. The connection drops only after all phase 1 downloads; phase 2
+downloads run after the reboot, over NetworkManager. Wired Ethernet reconnects
+by itself. For Wi-Fi, pick the network in Noctalia (or run `nmtui`) and enter
+the password once; NetworkManager remembers it.
+
+The `network` group lets you (and Noctalia) change connections without a
+password. Use `nmcli` or `nmtui`, not `iwctl`, to connect: networks saved by
+iwctl alone are unknown to NetworkManager.
 
 ## Sound and Bluetooth
 

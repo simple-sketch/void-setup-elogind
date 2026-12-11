@@ -1,4 +1,6 @@
-# runit services enabled by install.sh (iwd is enabled last, separately).
+# runit services enabled by install.sh (iwd and NetworkManager are enabled
+# last, separately, with packages/network.txt, when wpa_supplicant and dhcpcd
+# are removed).
 socklog-unix
 nanoklogd
 dbus

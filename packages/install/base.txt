@@ -1,4 +1,5 @@
-# System services: logging, session, time, cron, power, network.
+# System services: logging, session, time, cron, power.
+# (iwd and NetworkManager are in packages/network.txt: install.sh adds them last.)
 socklog-void
 dbus
 elogind
@@ -7,7 +8,6 @@ chrony
 cronie
 tlp
 tlp-pd
-iwd
 
 # Tools the installer itself uses.
 util-linux # setsid and flock for the session-scoped audio helper
