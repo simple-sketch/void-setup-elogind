@@ -1,10 +1,9 @@
 # Desktop apps, installed by post-install.sh.
 # (firefox and vim are in packages/install: Sway and install.sh need them.)
 flatpak # Flathub apps from flatpak.txt
-mpv # config and thumbfast in the dotfiles mpv package;
+mpv # config and thumbfast in the dotfiles mpv package
 uosc # mpv UI, loaded by mpv.conf from /usr/share/mpv
 yt-dlp # YouTube playback in mpv (newsboat plays videos through it)
-luciole
 swayimg
 newsboat
 ffmpegthumbnailer
@@ -32,7 +31,6 @@ fd
 ripgrep
 fzf
 zoxide
-jq
 btop
 fastfetch
 rsync

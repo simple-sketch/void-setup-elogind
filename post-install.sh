@@ -16,7 +16,6 @@ cd "$(dirname "$0")"
 preflight() {
   require_user
   # Phase 1 must be complete: its packages, the dotfiles, and the network.
-  # shellcheck disable=SC2046
   missing=$(missing_packages packages/install/*.txt packages/network.txt)
   [ -z "$missing" ] || die "base packages missing ($missing); run ./install.sh first"
   [ -d "$DOTFILES_DIR" ] || die "$DOTFILES_DIR missing; run ./install.sh first"

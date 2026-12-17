@@ -90,7 +90,8 @@ dotfiles() {
   log "Stowing dotfiles from $DOTFILES_REPO"
   [ -d "$DOTFILES_DIR" ] || git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
   # Real directories keep Stow from folding shared parents into one package.
-  mkdir -p "$HOME/.config/pipewire/pipewire.conf.d" "$HOME/.local/share" \
+  # Zed writes themes/ into its config dir, so that one stays real too.
+  mkdir -p "$HOME/.config/pipewire/pipewire.conf.d" "$HOME/.config/zed" "$HOME/.local/share" \
     "$HOME/.local/state" "$HOME/.local/bin" \
     "$HOME/Pictures/Screenshots" "$HOME/Pictures/Wallpapers"
   xdg-user-dirs-update

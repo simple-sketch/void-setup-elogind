@@ -4,7 +4,8 @@
 # check fails.
 #   ./check.sh install  phase 1 only (install.sh runs this at the end)
 #   ./check.sh          phase 1 and phase 2 (post-install.sh runs this)
-# Inside Sway it also checks the session (PipeWire, NetworkManager, chrony).
+# Inside Sway it also checks the session (elogind, PipeWire,
+# NetworkManager, iwd, chrony).
 
 set -eu
 cd "$(dirname "$0")"

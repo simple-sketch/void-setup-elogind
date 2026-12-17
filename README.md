@@ -50,7 +50,7 @@ acpid, or another syslog, NTP, or cron daemon, connmand, or wicd). Disable it wi
 | `packages/network.txt`        | iwd and NetworkManager, installed last in phase 1 |
 | `packages/post-install/*.txt` | Phase 2 XBPS packages (apps, fonts)               |
 | `flatpak.txt`                 | Flathub apps, installed system-wide in phase 2    |
-| `services.txt`                | runit services to enable (network ones last)      |
+| `services.txt`                | runit services to enable (not iwd/NetworkManager) |
 | `etc/`                        | Files copied to `/etc` when missing               |
 
 Add or remove a package by editing a list; `#` starts a comment. Put it in

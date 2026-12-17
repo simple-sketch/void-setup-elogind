@@ -5,6 +5,9 @@ foot
 kitty
 firefox # $browser in the Sway config
 shikane
+python3 # monitor-profiles script, run by the Sway config at login
+jq # Super+Y browser script
+luciole # file manager: Super+N, inode/directory, FileChooser portal
 wl-clipboard
 brightnessctl
 playerctl
