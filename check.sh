@@ -67,7 +67,7 @@ done
 for g in socklog video bluetooth wheel network; do
   expect "user in group $g" sh -c 'id -nG "$1" | tr " " "\n" | grep -qx "$2"' sh "$(id -un)" "$g"
 done
-for f in xbps.d/10-universalrepository.conf tlp.d/99-default-power-saver.conf \
+for f in xbps.d/10-universalrepository.conf tlp.d/99-power-source.conf \
   NetworkManager/conf.d/wifi_backend.conf iwd/main.conf \
   alsa/conf.d/50-pipewire.conf alsa/conf.d/99-pipewire-default.conf; do
   expect "/etc/$f" test -e "/etc/$f"

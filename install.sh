@@ -72,7 +72,7 @@ configure() {
   # network lets the user (and Noctalia) control NetworkManager without a
   # password (Void's polkit rule); wheel lets iwctl talk to iwd.
   sudo usermod -aG socklog,video,bluetooth,wheel,network "$(id -un)"
-  put tlp.d/99-default-power-saver.conf
+  put tlp.d/99-power-source.conf
   put cron.weekly/fstrim 755
   # Route ALSA clients through PipeWire (handbook: PipeWire).
   sudo mkdir -p /etc/alsa/conf.d
