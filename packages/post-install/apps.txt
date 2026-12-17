@@ -3,6 +3,7 @@
 flatpak # Flathub apps from flatpak.txt
 mpv # config and thumbfast in the dotfiles mpv package;
 uosc # mpv UI, loaded by mpv.conf from /usr/share/mpv
+yt-dlp # YouTube playback in mpv (newsboat plays videos through it)
 luciole
 swayimg
 newsboat

@@ -115,6 +115,9 @@ package's `mpv.conf` loads uosc and its fonts straight from `/usr/share/mpv`;
 `thumbfast.lua` is kept in that package because Void does not package it. The
 dotfiles make mpv the default video and audio app and put it on workspace 5.
 
-yt-dlp and mpv-mpris are not installed: mpv plays local files and direct
-media URLs, and the media keys and Noctalia's media controls (MPRIS) do not
-reach it.
+`yt-dlp` lets mpv play YouTube and other site URLs, capped at 1080p without
+AV1 (`ytdl-format` in `mpv.conf`). Newsboat opens YouTube links in mpv through
+the `newsboat` Stow package's `newsboat-open`.
+
+mpv-mpris is not installed: the media keys and Noctalia's media controls
+(MPRIS) do not reach mpv.
