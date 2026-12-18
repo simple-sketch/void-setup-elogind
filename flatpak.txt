@@ -1,3 +1,2 @@
 # Flathub apps, installed system-wide.
 io.github.kolunmi.Bazaar
-com.github.tchx84.Flatseal
