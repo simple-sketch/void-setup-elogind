@@ -6,6 +6,8 @@ uosc # mpv UI, loaded by mpv.conf from /usr/share/mpv
 yt-dlp # YouTube playback in mpv (newsboat plays videos through it)
 swayimg
 newsboat
+buku # bookmarks; database and fzbuku browser in the dotfiles buku package
+w3m # web page preview in fzbuku
 ffmpegthumbnailer
 perl-File-MimeInfo
 ddcutil

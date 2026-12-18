@@ -91,8 +91,9 @@ dotfiles() {
   [ -d "$DOTFILES_DIR" ] || git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
   # Real directories keep Stow from folding shared parents into one package.
   # Zed writes themes/ into its config dir, so that one stays real too.
+  # buku gets only its database linked, not the whole directory.
   mkdir -p "$HOME/.config/pipewire/pipewire.conf.d" "$HOME/.config/zed" "$HOME/.local/share" \
-    "$HOME/.local/state" "$HOME/.local/bin" \
+    "$HOME/.local/state" "$HOME/.local/bin" "$HOME/.local/share/buku" \
     "$HOME/Pictures/Screenshots" "$HOME/Pictures/Wallpapers"
   xdg-user-dirs-update
 

@@ -95,6 +95,10 @@ if [ "$mode" = all ]; then
   for f in scripts/uosc/main.lua fonts/uosc_icons.otf fonts/uosc_textures.ttf; do
     expect "/usr/share/mpv/$f" test -f "/usr/share/mpv/$f"
   done
+  # The buku package links the database file; fzbuku needs buku, fzf, and jq.
+  expect "buku database linked" test -L "$HOME/.local/share/buku/bookmarks.db" -a -s "$HOME/.local/share/buku/bookmarks.db"
+  expect "buku opens the database" sh -c 'buku --nostdin -p -j | jq -e "type == \"array\""'
+  expect "fzbuku on PATH" sh -c 'command -v fzbuku'
   expect "Nerd Fonts in fontconfig" sh -c 'fc-list : family | grep -q "Nerd Font"'
   expect "Zed installed" sh -c 'command -v zed || test -x "$HOME/.local/bin/zed"'
   expect "Flathub remote" sh -c 'flatpak remotes --system --columns=name | grep -qx flathub'

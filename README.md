@@ -63,7 +63,8 @@ else goes in `packages/post-install`.
 `check.sh` changes nothing and prints `ok` or `FAIL` for each item. Phase 1
 checks: installed packages, services, Intel microcode in the initramfs, groups,
 `/etc` files, the NetworkManager Wi-Fi backend, PAM, D-Bus, and the Sway startup. Phase 2 checks (skipped by
-`./check.sh install`): installed apps and fonts, mpv's uosc and thumbfast, Nerd
+`./check.sh install`): installed apps and fonts, mpv's uosc and thumbfast, the
+buku database and fzbuku, Nerd
 Fonts in fontconfig, Zed, and the Flatpak apps. Inside Sway it also checks the
 session, PipeWire, NetworkManager, iwd, and chrony; elsewhere it prints `SKIP` for those. It exits 1 if anything failed:
 fix that item and run it again. Right after boot, chrony may need a minute to
@@ -121,3 +122,15 @@ the `newsboat` Stow package's `newsboat-open`.
 
 mpv-mpris is not installed: the media keys and Noctalia's media controls
 (MPRIS) do not reach mpv.
+
+## Bookmarks
+
+Bookmarks live in [buku](https://github.com/jarun/buku). The dotfiles `buku`
+package holds the bookmark database (`~/.local/share/buku/bookmarks.db`, a
+link into `~/dotfiles-stow`), so a fresh install starts with the same
+bookmarks; commit the database there after changing bookmarks. `install.sh`
+creates `~/.local/share/buku` first so Stow links only the database file.
+
+`fzbuku` (also in the launcher) browses bookmarks by category with fzf:
+videos open in mpv, everything else in Firefox, and `w3m` previews pages. Sway
+floats its window.
