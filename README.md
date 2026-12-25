@@ -108,6 +108,14 @@ Use Noctalia's panels to pair Bluetooth devices and pick audio outputs.
 
 Sway logs: `~/.local/state/sway.log`. System logs: `svlogtail`.
 
+## Power
+
+TLP uses its performance profile on AC and power-saver on battery
+(`etc/tlp.d/99-power-source.conf`). CPU turbo boost is on in the performance
+and balanced profiles and off in power-saver. It must also be enabled in the
+BIOS (Dell: Performance > Intel TurboBoost); if `grep -w ida /proc/cpuinfo`
+prints nothing, the firmware has it disabled.
+
 ## Video
 
 `mpv` is the video player, with the `uosc` UI from the Void repositories and
