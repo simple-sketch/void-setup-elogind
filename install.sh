@@ -17,7 +17,7 @@ cd "$(dirname "$0")"
 
 UNIVERSAL_REPO=https://universalrepo.pages.dev/void
 # Published at https://universalrepo.pages.dev/wiki/install/void
-UNIVERSAL_FINGERPRINT=0f:fa:c3:8e:fd:cd:c9:52:88:f0:34:ca:df:6c:c6:fa
+UNIVERSAL_FINGERPRINT=24:31:74:2d:c9:be:6e:67:29:4b:1a:54:8c:54:9a:e7
 
 preflight() {
   require_user
