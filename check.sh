@@ -91,7 +91,9 @@ if [ "$mode" = all ]; then
   expect_packages packages/post-install/*.txt
   # mpv.conf loads uosc and its fonts from these package paths.
   expect "mpv loads uosc" grep -qx 'script=/usr/share/mpv/scripts/uosc' "$HOME/.config/mpv/mpv.conf"
-  expect "mpv thumbfast script" test -f "$HOME/.config/mpv/scripts/thumbfast.lua"
+  for f in main.lua storyboard.lua thumbfast.lua; do
+    expect "mpv thumbfast/$f" test -f "$HOME/.config/mpv/scripts/thumbfast/$f"
+  done
   for f in scripts/uosc/main.lua fonts/uosc_icons.otf fonts/uosc_textures.ttf; do
     expect "/usr/share/mpv/$f" test -f "/usr/share/mpv/$f"
   done
