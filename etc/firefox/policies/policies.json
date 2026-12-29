@@ -21,6 +21,12 @@
       "Widgets": { "Enabled": false },
       "Locked": false
     },
+    "FirefoxSuggest": {
+      "WebSuggestions": false,
+      "SponsoredSuggestions": false,
+      "OnlineEnabled": false,
+      "Locked": false
+    },
     "OfferToSaveLoginsDefault": false,
     "PictureInPicture": { "Enabled": false, "Locked": false },
     "Preferences": {

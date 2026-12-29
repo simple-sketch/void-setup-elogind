@@ -177,18 +177,29 @@ prints nothing, the firmware has it disabled.
 
 ## Firefox
 
-`etc/firefox/policies/policies.json` sets the Firefox defaults for every profile:
-no AI features, telemetry, search suggestions, password saving, autofill, or
-picture-in-picture; DRM playback, Global Privacy Control ("do not sell or share
-my data"), compact density, and a warning before closing several tabs are on. It
-shows the bookmarks toolbar and home button, removes sponsored content and
-widgets from the new tab page, and installs uBlock Origin. Telemetry and autofill are locked; the rest can be
-changed in Firefox. Restart Firefox after a change and look for errors in
-`about:policies`, also after major updates, which can rename settings.
+`install.sh` copies `etc/firefox/policies/policies.json` to `/etc`, so Firefox
+starts with these defaults in every profile:
 
-Firefox does not keep its own copy of a setting that matches the policy, so
-removing the file brings back Firefox's defaults. Bookmarks, logins, and
-other toolbar changes are not in this repository.
+- Off: AI features, telemetry, search suggestions, Firefox Suggest, password
+  saving, address and card autofill, picture-in-picture, and sponsored content
+  and widgets on the new tab page.
+- On: DRM playback, Global Privacy Control ("do not sell or share my data"),
+  compact density, a warning before closing several tabs, the bookmarks toolbar,
+  and the home button.
+- uBlock Origin is installed at the first start with a network connection, and is
+  allowed in private windows.
+
+Telemetry and autofill are locked. uBlock Origin can be disabled but not removed,
+and the home button comes back at the next start if you remove it. Everything
+else can be changed in Firefox, which shows a "managed by your organization"
+notice because of the policies.
+
+To change a default, edit the file, rerun `install.sh`, and restart Firefox.
+`about:policies` lists the active policies and any errors; look there after major
+updates too, which can rename settings. Without the file, most settings go back
+to Firefox's own defaults, but the bookmarks toolbar stays visible.
+
+Bookmarks, logins, and other toolbar changes are not in this repository.
 
 ## Apps
 
