@@ -1,0 +1,8 @@
+# Web and desktop fonts.
+noto-fonts-ttf # broad script coverage
+noto-fonts-emoji
+noto-fonts-cjk-sans-variable # Chinese, Japanese, Korean
+liberation-fonts-ttf # Arial, Times New Roman, and Courier New widths
+# Icons for yazi and terminals. The full nerd-fonts-ttf package takes 7.7 GB;
+# post-install.sh downloads JetBrainsMono Nerd Font by itself.
+nerd-fonts-symbols-ttf

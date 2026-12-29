@@ -1,0 +1,20 @@
+# System services: logging, session, time, cron, power.
+# (iwd and NetworkManager are in packages/network.txt: install.sh adds them last.)
+socklog-void
+dbus
+elogind
+polkit
+chrony
+cronie
+tlp
+tlp-pd
+
+# Tools the installer itself uses.
+util-linux # setpriv (audio services) and flock (kitty) in the Sway config
+curl
+git
+delta # pager in the dotfiles .gitconfig
+stow
+vim # install.sh makes it the vim alternative
+bash
+bash-completion

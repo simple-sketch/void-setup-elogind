@@ -1,0 +1,30 @@
+# Sway + Noctalia session.
+sway
+noctalia
+foot
+kitty
+firefox # $browser in the Sway config
+shikane
+python3 # monitor-profiles script, run by the Sway config at login
+jq # Super+Y browser script
+luciole # file manager: Super+N, inode/directory, FileChooser portal
+wl-clipboard
+libnotify
+upower
+gnome-keyring
+gvfs
+
+# Portals and user directories.
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+wmenu # picks the window or screen to share (portal-wlr)
+slurp # picks a screen or region (portal-wlr)
+grim # portal screenshots and color picker (portal-wlr)
+xdg-desktop-portal-gtk
+xdg-utils
+xdg-user-dirs
+
+# Look and sound.
+dejavu-fonts-ttf
+bibata-cursor-theme
+sound-theme-freedesktop

@@ -1,0 +1,9 @@
+# Packages and services that ./check.sh does not report as extra.
+
+# From the Void installer.
+base-system
+grub-x86_64-efi
+udevd
+
+# Repository enabled by install.sh.
+void-repo-nonfree
