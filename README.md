@@ -175,6 +175,21 @@ and balanced profiles and off in power-saver. It must also be enabled in the
 BIOS (Dell: Performance > Intel TurboBoost); if `grep -w ida /proc/cpuinfo`
 prints nothing, the firmware has it disabled.
 
+## Firefox
+
+`etc/firefox/policies/policies.json` sets the Firefox defaults for every profile:
+no AI features, telemetry, search suggestions, password saving, autofill, or
+picture-in-picture; DRM playback, Global Privacy Control ("do not sell or share
+my data"), compact density, and a warning before closing several tabs are on. It
+shows the bookmarks toolbar and home button, removes sponsored content and
+widgets from the new tab page, and installs uBlock Origin. Telemetry and autofill are locked; the rest can be
+changed in Firefox. Restart Firefox after a change and look for errors in
+`about:policies`, also after major updates, which can rename settings.
+
+Firefox does not keep its own copy of a setting that matches the policy, so
+removing the file brings back Firefox's defaults. Bookmarks, logins, and
+other toolbar changes are not in this repository.
+
 ## Apps
 
 The dotfiles document the apps they configure:

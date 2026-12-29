@@ -81,7 +81,8 @@ for g in socklog video bluetooth wheel network _pipewire; do
   expect "user in group $g" sh -c 'id -nG "$1" | tr " " "\n" | grep -qx "$2"' sh "$(id -un)" "$g"
 done
 for f in xbps.d/10-universalrepository.conf tlp.d/99-power-source.conf \
-  NetworkManager/conf.d/wifi_backend.conf iwd/main.conf cron.weekly/fstrim; do
+  NetworkManager/conf.d/wifi_backend.conf iwd/main.conf cron.weekly/fstrim \
+  firefox/policies/policies.json; do
   expect "/etc/$f matches etc/$f" cmp "etc/$f" "/etc/$f"
 done
 for f in alsa/conf.d/50-pipewire.conf alsa/conf.d/99-pipewire-default.conf; do
@@ -92,6 +93,8 @@ expect "Void repositories come before UniversalRepository" sh -c \
   'xbps-query -L | awk "/universalrepo/ {u = 1} u && /\/current(\/nonfree)? / {late = 1} END {exit late}"'
 expect "NetworkManager uses iwd for Wi-Fi" sh -c \
   'NetworkManager --print-config | grep -Eqx "wifi[.]backend=iwd"'
+# Firefox ignores the whole file when it is not valid JSON.
+expect "Firefox policies are valid JSON" jq -e .policies /etc/firefox/policies/policies.json
 expect "/etc/cron.weekly/fstrim executable" test -x /etc/cron.weekly/fstrim
 expect "elogind in PAM" grep -Eq '^[[:space:]]*-?session[[:space:]].*pam_elogind[.]so' \
   /etc/pam.d/system-login

@@ -82,6 +82,7 @@ configure() {
   sudo usermod -aG socklog,video,bluetooth,wheel,network,_pipewire "$(id -un)"
   put tlp.d/99-power-source.conf
   put cron.weekly/fstrim 755
+  put firefox/policies/policies.json
   # Route ALSA clients through PipeWire (handbook: PipeWire).
   sudo mkdir -p /etc/alsa/conf.d
   for f in 50-pipewire.conf 99-pipewire-default.conf; do
