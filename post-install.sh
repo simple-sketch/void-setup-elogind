@@ -3,7 +3,7 @@
 # Phase 2 of 2. Run after install.sh, a reboot, and connecting Wi-Fi
 # (NetworkManager with iwd): installs the apps and fonts from
 # packages/post-install, the Flathub apps, JetBrainsMono Nerd Font, yazi
-# plugins, and Zed. Run as your normal user, ideally in a terminal inside Sway.
+# plugins, Zed, and sway-overview. Run as your normal user, ideally in a terminal inside Sway.
 # Every step is safe to rerun.
 #
 # Ends by running ./check.sh, which inside Sway also checks the session.
@@ -83,6 +83,29 @@ install_zed() {
   rm -f "$zed_installer"
 }
 
+# Super+O in the Sway config. To update, change the commit and rerun.
+OVERVIEW_REPO=https://github.com/simple-sketch/sway-overview
+OVERVIEW_COMMIT=8ec597327a400f067de34ded7b5b3b94609baab2
+
+install_overview() {
+  overview_bin=$HOME/.local/bin/sway-overview
+  overview_mark=$HOME/.local/share/sway-overview/commit
+  # --help fails when a library it needs has changed: rebuild then too.
+  if [ "$(cat "$overview_mark" 2>/dev/null)" = "$OVERVIEW_COMMIT" ] &&
+    "$overview_bin" --help >/dev/null 2>&1; then
+    return 0
+  fi
+  log "Building sway-overview $OVERVIEW_COMMIT"
+  overview_src=$(mktemp -d)
+  git clone -q "$OVERVIEW_REPO" "$overview_src"
+  git -C "$overview_src" checkout -q --detach "$OVERVIEW_COMMIT"
+  make -C "$overview_src" -j"$(nproc)"
+  install -Dm755 "$overview_src/build/sway-overview" "$overview_bin"
+  mkdir -p "${overview_mark%/*}"
+  echo "$OVERVIEW_COMMIT" >"$overview_mark"
+  rm -rf "$overview_src"
+}
+
 flatpaks() {
   log "Setting up Flathub"
   sudo flatpak remote-add --system --if-not-exists \
@@ -103,6 +126,7 @@ drop_sudo
 install_font
 yazi_plugins
 install_zed
+install_overview
 log "Everything is installed; enter your password again for the final checks"
 ./check.sh || die "installed, but the checks failed or did not run (see above); fix that and run ./check.sh"
 log "Done. Log out and back in (or restart apps) to pick up the new fonts"

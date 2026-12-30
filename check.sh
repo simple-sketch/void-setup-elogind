@@ -120,6 +120,7 @@ if [ "$mode" = all ]; then
     expect "font $f" fc-list -q "$f"
   done
   expect "Zed installed" sh -c 'command -v zed || test -x "$HOME/.local/bin/zed"'
+  expect "sway-overview starts" "$HOME/.local/bin/sway-overview" --help
   expect "Flathub remote" sh -c 'flatpak remotes --system --columns=name | grep -qx flathub'
   # shellcheck disable=SC2046 # one word per app
   for app in $(list flatpak.txt); do

@@ -1,0 +1,9 @@
+# Headers to build sway-overview (post-install.sh); base-devel is in apps.txt.
+wayland-devel
+wayland-protocols
+libglvnd-devel
+libgbm-devel
+libxkbcommon-devel
+pango-devel
+gdk-pixbuf-devel
+json-c++

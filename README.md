@@ -24,7 +24,7 @@ Installation has two phases with a reboot in between:
 ./install.sh       # phase 1: base system, Sway + Noctalia, dotfiles, NetworkManager + iwd
 sudo reboot
 # log in on tty1 (starts Sway), connect Wi-Fi in Noctalia or with nmtui
-./post-install.sh  # phase 2: apps, fonts, Flatpak apps, yazi plugins, Zed
+./post-install.sh  # phase 2: apps, fonts, Flatpak apps, yazi plugins, Zed, sway-overview
 ```
 
 **Phase 1** (`install.sh`) installs `packages/install/*.txt` and sets up
@@ -35,9 +35,11 @@ PipeWire, Bluetooth, the dotfiles, and NetworkManager with iwd. It ends with
 **Phase 2** (`post-install.sh`) updates the system, then installs
 `packages/post-install/*.txt` (apps and fonts), the Flathub apps,
 JetBrainsMono Nerd Font (a pinned download from its GitHub release), yazi
-plugins (`ya pkg install`), and Zed. It refuses to start until phase 1 is
-complete, and ends with the full `./check.sh`. Run it from a terminal inside
-Sway so the session checks run too.
+plugins (`ya pkg install`), Zed, and
+[sway-overview](https://github.com/simple-sketch/sway-overview) (built from a
+pinned commit). It refuses to start until phase 1 is complete, and ends with the
+full `./check.sh`. Run it from a terminal inside Sway so the session checks run
+too.
 
 Each script asks for your password at the start and keeps sudo unlocked, so the
 installation can run unattended. `post-install.sh` locks sudo again before
@@ -100,8 +102,8 @@ else goes in `packages/post-install`.
 checks: installed packages, services, Intel microcode in the initramfs, groups,
 `/etc` files, the repository order, the NetworkManager Wi-Fi backend, PAM, and
 D-Bus. Phase 2 checks (skipped by `./check.sh install`): installed apps and
-fonts, the JetBrainsMono and symbols Nerd Fonts, Zed, and the Flatpak apps. The
-linked dotfiles are checked by `check-setup.sh` in the dotfiles repository.
+fonts, the JetBrainsMono and symbols Nerd Fonts, Zed, sway-overview, and the Flatpak
+apps. The linked dotfiles are checked by `check-setup.sh` in the dotfiles repository.
 Inside Sway it also checks the session, the running audio services, PipeWire,
 NetworkManager, iwd, and chrony; elsewhere it prints `SKIP` for those. It exits
 1 if anything failed: fix that item and run it again. It also prints
@@ -208,6 +210,10 @@ The dotfiles document the apps they configure:
 [buku bookmarks](https://github.com/simple-sketch/dotfiles-stow/tree/main/buku),
 [newsboat](https://github.com/simple-sketch/dotfiles-stow/tree/main/newsboat),
 and [Zed](https://github.com/simple-sketch/dotfiles-stow/tree/main/zed).
+
+Super+O opens sway-overview, or Noctalia's window switcher until phase 2 has built
+it. To update it, change `OVERVIEW_COMMIT` in `post-install.sh` and rerun that
+script.
 
 mpv-mpris is not installed: the media keys and Noctalia's media controls
 (MPRIS) do not reach mpv.
