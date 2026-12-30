@@ -33,6 +33,7 @@
       "browser.newtabpage.activity-stream.showSponsoredCheckboxes": { "Value": false, "Status": "default" },
       "browser.search.suggest.enabled": { "Value": false, "Status": "default" },
       "browser.tabs.groups.smart.enabled": { "Value": false, "Status": "default" },
+      "browser.tabs.splitView.enabled": { "Value": false, "Status": "default" },
       "browser.tabs.warnOnClose": { "Value": true, "Status": "default" },
       "browser.uidensity": { "Value": 1, "Status": "default", "Type": "number" },
       "browser.urlbar.suggest.searches": { "Value": false, "Status": "default" },

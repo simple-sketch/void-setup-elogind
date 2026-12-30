@@ -183,8 +183,8 @@ prints nothing, the firmware has it disabled.
 starts with these defaults in every profile:
 
 - Off: AI features, telemetry, search suggestions, Firefox Suggest, password
-  saving, address and card autofill, picture-in-picture, and sponsored content
-  and widgets on the new tab page.
+  saving, address and card autofill, picture-in-picture, split view, and sponsored
+  content and widgets on the new tab page.
 - On: DRM playback, Global Privacy Control ("do not sell or share my data"),
   compact density, a warning before closing several tabs, the bookmarks toolbar,
   and the home button.
