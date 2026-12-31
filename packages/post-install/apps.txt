@@ -18,19 +18,26 @@ neovide # GUI for neovim
 tree-sitter-cli # LazyVim builds its parsers with it
 base-devel
 gdb
+valgrind # finds memory errors and leaks in C and C++
+clang-tools-extra # clangd, clang-tidy, and clang-format
 strace
 xtools
 nodejs
 openjdk25
+apache-maven # builds Java projects
 github-cli
 lazygit
 shellcheck
 shfmt
 man-pages-devel
+hyperfine # benchmarks commands
 uv # Python versions, environments, and packages
 ruff # Python linter and formatter
 chromium # testing web apps, also by AI agents; firefox stays the main browser
 wtype # types text and keys into Wayland windows from scripts
+tesseract-ocr # reads text from screenshots
+tesseract-ocr-eng
+python3-atspi # reads buttons and text fields of running apps from scripts
 
 # CLI tools.
 yazi
@@ -45,6 +52,11 @@ fastfetch
 rsync
 vsv
 tmux # keeps terminal sessions running after the window closes
+yq # jq for YAML, TOML, and XML
+lsof # shows what uses a file or port
+inotify-tools # waits for file changes in scripts
+socat # connects to sockets for testing
+trash-cli # deletes to the trash instead of rm
 
 # Media and archives.
 ffmpeg6
