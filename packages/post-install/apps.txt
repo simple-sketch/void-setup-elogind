@@ -30,6 +30,7 @@ lazygit
 shellcheck
 shfmt
 man-pages-devel
+ast-grep # searches and rewrites code by its structure
 hyperfine # benchmarks commands
 uv # Python versions, environments, and packages
 ruff # Python linter and formatter
