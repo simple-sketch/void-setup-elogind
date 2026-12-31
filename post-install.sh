@@ -85,7 +85,7 @@ install_zed() {
 
 # Super+O in the Sway config. To update, change the commit and rerun.
 OVERVIEW_REPO=https://github.com/simple-sketch/sway-overview
-OVERVIEW_COMMIT=8ec597327a400f067de34ded7b5b3b94609baab2
+OVERVIEW_COMMIT=d259e2e94326c5069487e8ec19d2b41e25b31461
 
 install_overview() {
   overview_bin=$HOME/.local/bin/sway-overview
