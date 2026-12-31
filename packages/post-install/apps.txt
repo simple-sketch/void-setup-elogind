@@ -27,6 +27,10 @@ lazygit
 shellcheck
 shfmt
 man-pages-devel
+uv # Python versions, environments, and packages
+ruff # Python linter and formatter
+chromium # testing web apps, also by AI agents; firefox stays the main browser
+wtype # types text and keys into Wayland windows from scripts
 
 # CLI tools.
 yazi
@@ -40,6 +44,7 @@ btop
 fastfetch
 rsync
 vsv
+tmux # keeps terminal sessions running after the window closes
 
 # Media and archives.
 ffmpeg6
