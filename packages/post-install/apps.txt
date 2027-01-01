@@ -17,6 +17,10 @@ neovim
 neovide # GUI for neovim
 tree-sitter-cli # LazyVim builds its parsers with it
 base-devel
+cmake
+ninja # fast build backend for CMake and Meson
+ccache # caches C and C++ compiles to speed up rebuilds
+libsanitizer-devel # AddressSanitizer, UBSan, and other GCC sanitizers
 gdb
 valgrind # finds memory errors and leaks in C and C++
 clang-tools-extra # clangd, clang-tidy, and clang-format
